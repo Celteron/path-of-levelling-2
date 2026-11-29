@@ -7,7 +7,9 @@
 # Needs no root: if Node.js 22+ is missing, a pinned Node build is downloaded into the
 # user's home (SteamOS has a read-only system and no Node).
 #
-# Env overrides: POL2_TEST_DIR (default ~/pol2-test), POL2_NO_START=1 (build only).
+# Env overrides: POL2_TEST_DIR (default ~/pol2-test), POL2_NO_START=1 (build only),
+# POL2_GUIDE_FILE (optional leveling guide data that is not part of the repository; default
+# ~/.local/share/pol2-test/levelingGuide.json, the guide stays off without it).
 set -euo pipefail
 
 NODE_VERSION="22.23.2"
@@ -16,6 +18,8 @@ REPO_URL="https://github.com/Celteron/path-of-levelling-2.git"
 TEST_DIR="${POL2_TEST_DIR:-$HOME/pol2-test}"
 NODE_DIR="$HOME/.local/share/pol2-test/node-v$NODE_VERSION"
 APP="$TEST_DIR/dist/linux-unpacked/path-of-levelling-2"
+GUIDE_FILE="${POL2_GUIDE_FILE:-$HOME/.local/share/pol2-test/levelingGuide.json}"
+GUIDE_TARGET="src/main/profiles/poe2/referenceData/levelingGuide.json"
 
 step() { printf '\n==> %s\n' "$1"; }
 fail() { printf '\nERROR: %s\n' "$1" >&2; exit 1; }
@@ -74,13 +78,26 @@ fi
 
 step "Fetching test build"
 if [ -d "$TEST_DIR/.git" ]; then
-	git -C "$TEST_DIR" switch develop
-	git -C "$TEST_DIR" pull --ff-only
+	# The test folder belongs to this script, so it follows origin/develop even after a rewritten
+	# history; it only stops when someone changed tracked files there
+	[ -z "$(git -C "$TEST_DIR" status --porcelain --untracked-files=no)" ] ||
+		fail "$TEST_DIR has local changes, commit or remove them first"
+	git -C "$TEST_DIR" fetch origin develop
+	git -C "$TEST_DIR" switch -q develop
+	git -C "$TEST_DIR" reset -q --hard origin/develop
 else
 	git clone -b develop "$REPO_URL" "$TEST_DIR"
 fi
 cd "$TEST_DIR"
 git log -1 --format='Version: %h %s'
+if [ -f "$GUIDE_FILE" ]; then
+	cp "$GUIDE_FILE" "$GUIDE_TARGET"
+	grep -qxF "$GUIDE_TARGET" .git/info/exclude || echo "$GUIDE_TARGET" >> .git/info/exclude
+	echo "Leveling guide: $GUIDE_FILE"
+else
+	rm -f "$GUIDE_TARGET"
+	echo "Leveling guide: off (no $GUIDE_FILE)"
+fi
 
 step "Installing dependencies"
 # npm 11.6+/12 only runs install scripts of allowed packages; Electron needs its download script.
