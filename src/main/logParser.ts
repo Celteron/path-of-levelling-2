@@ -15,9 +15,10 @@ export interface LogChunkData {
 
 const newZoneRegex = /Generating level (\d+) area "(.*)" with seed/;
 const levelUpRegex = /is now level (\d+)/;
-// The client connects to the login server when logging in and when
-// returning to character select, and writes a "*****" banner when the game starts.
-const loginScreenRegex = /connected to .*\.login\.|\*\*\*\*\*/i;
+// The client connects to the login server when logging in and when returning to character
+// select, and writes a banner when the game starts. Anchored to the client's own line format,
+// so chat messages containing these words do not count.
+const loginScreenRegex = /\] Connected to \S+\.login\.|\*\*\*\*\* LOG FILE OPENING \*\*\*\*\*/;
 
 /**
  * Parses the lines appended to Client.txt since the last read. The file is polled, so one chunk
