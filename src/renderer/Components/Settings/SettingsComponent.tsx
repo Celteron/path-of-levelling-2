@@ -37,7 +37,7 @@ export function SettingsComponent({
 	const [pageKey, setPageKey] = useState(0);
 	if (shown !== wasShown) {
 		setWasShown(shown);
-		if (!pageHasUnsavedChanges) setPageKey((key) => key + 1);
+		if (shown && !pageHasUnsavedChanges) setPageKey((key) => key + 1);
 	}
 
 	const confirmDiscard = useConfirmDiscardUnsavedChanges();
