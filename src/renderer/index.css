@@ -939,13 +939,12 @@ react-draggable {
 .PanelNotes {
 	flex: 1;
 	margin: 0;
-	padding: 6px 10px;
+	padding: 2px 10px 6px;
 	overflow-y: auto;
 	white-space: pre-wrap;
 }
 
-/* Notes inside the leveling guide, below the steps. Steps and notes shrink in proportion to their
-   text when the panel is too small, and both grow back when it is resized larger */
+/* Notes inside the leveling guide, below the steps; grows with the panel when it is resized */
 .GuideNotes {
 	display: flex;
 	flex-direction: column;
@@ -955,25 +954,54 @@ react-draggable {
 	border-top: 1px solid var(--panel-border);
 }
 
-/* Act or zone name above its note while playing, in place of the dropdown */
+/* Act or zone name above its note, with the buttons that edit the note */
+.PanelNotesHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px;
+	min-height: 24px;
+	padding: 4px 6px 0;
+}
+
+/* Act or zone name while playing, in place of the dropdown */
 .PanelNotesHeading {
+	flex: 1;
 	margin: 0;
-	padding: 4px 10px 0;
+	padding: 0 4px;
 	font-size: 0.85em;
 	font-weight: 600;
 	color: var(--panel-muted);
 }
 
+/* Looks like the heading it replaces while playing, so opening the settings doesn't shift the notes */
+.PanelNotesHeader .PanelSelect {
+	flex: 0 1 auto;
+	width: auto;
+	min-width: 0;
+	min-height: 24px;
+	padding: 0 4px;
+	border: 0;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--panel-muted);
+	font-size: 0.85em;
+	font-weight: 600;
+}
+
+.PanelNotesHeader .PanelSelect:hover {
+	background: rgb(255 255 255 / 0.06);
+}
+
+.PanelButtonSmall {
+	min-height: 22px;
+	padding: 0 8px;
+	font-size: 0.85em;
+}
+
 /* The section scrolls as a whole instead of squeezing each note */
 .GuideNotes > * {
 	flex: none;
-}
-
-.GuideNotesActions {
-	display: flex;
-	justify-content: flex-end;
-	gap: 6px;
-	padding: 4px 6px 0;
 }
 
 /* Note edited in the overlay, in place of the note text */
@@ -1093,9 +1121,10 @@ react-draggable {
 	border-bottom: 1px solid var(--panel-border);
 }
 
+/* Gives way first when the panel is too small, so the player's own notes stay readable */
 .GuideSteps {
-	flex: 1 1 auto;
-	min-height: 3em;
+	flex: 1 3 auto;
+	min-height: 6em;
 	margin: 0;
 	padding: 6px 10px 6px 28px;
 	overflow-y: auto;
