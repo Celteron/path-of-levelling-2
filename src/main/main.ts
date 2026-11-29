@@ -90,10 +90,6 @@ async function createWindow() {
 	// Set up main window
 	const mainWindow = new BrowserWindow({
 		...OVERLAY_WINDOW_OPTS,
-		// Electron ignores skipTaskbar on Linux, and the skip-taskbar state the overlay library sets
-		// is replaced when the window is shown, so KDE listed the overlay as a big taskbar button.
-		// Taskbars only list normal windows and dialogs, not toolbars.
-		...(process.platform === "linux" && { type: "toolbar" }),
 		icon: trayImage,
 		webPreferences: {
 			preload: path.join(getPreloadPath()),
