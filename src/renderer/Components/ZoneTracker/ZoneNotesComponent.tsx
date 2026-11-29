@@ -81,33 +81,42 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 		)
 	);
 
+	// The dropdowns can only be used while the settings are open; while playing a heading takes less room
 	const notes = zone && (
 		<>
-			<select
-				className="PanelSelect"
-				aria-label="Act"
-				value={zone.act}
-				onChange={(event) => selectAct(event.target.value)}
-			>
-				{zone.allActs.map((act) => (
-					<option key={act} value={act}>
-						{act}
-					</option>
-				))}
-			</select>
+			{interactive ? (
+				<select
+					className="PanelSelect"
+					aria-label="Act"
+					value={zone.act}
+					onChange={(event) => selectAct(event.target.value)}
+				>
+					{zone.allActs.map((act) => (
+						<option key={act} value={act}>
+							{act}
+						</option>
+					))}
+				</select>
+			) : (
+				<h4 className="PanelNotesHeading">{zone.act}</h4>
+			)}
 			{editing?.request.kind === "act" ? noteEditor(editing) : <p className="PanelNotes">{zone.actNotes}</p>}
-			<select
-				className="PanelSelect"
-				aria-label="Zone"
-				value={zone.zone}
-				onChange={(event) => selectZone(event.target.value)}
-			>
-				{zone.allZonesInAct.map((zoneName) => (
-					<option key={zoneName} value={zoneName}>
-						{zoneName}
-					</option>
-				))}
-			</select>
+			{interactive ? (
+				<select
+					className="PanelSelect"
+					aria-label="Zone"
+					value={zone.zone}
+					onChange={(event) => selectZone(event.target.value)}
+				>
+					{zone.allZonesInAct.map((zoneName) => (
+						<option key={zoneName} value={zoneName}>
+							{zoneName}
+						</option>
+					))}
+				</select>
+			) : (
+				<h4 className="PanelNotesHeading">{zone.zone}</h4>
+			)}
 			{editing?.request.kind === "zone"
 				? noteEditor(editing)
 				: showZoneNotes && <p className="PanelNotes">{zone.zoneNotes}</p>}
@@ -117,7 +126,7 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 	if (inGuide) {
 		return (
 			<section className="GuideNotes" aria-label="Act and zone notes">
-				{/* On top: the guide's own toolbar covers its bottom edge */}
+				{/* On top, next to the notes they edit */}
 				{interactive && <div className="GuideNotesActions">{toolbar}</div>}
 				{notes}
 			</section>

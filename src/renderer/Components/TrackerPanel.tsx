@@ -1,4 +1,4 @@
-import { ReactNode, useContext, useEffect, useState } from "react";
+import { MouseEvent, ReactNode, useContext, useEffect, useState } from "react";
 import { Rnd } from "react-rnd";
 import { OverlayPosition } from "../../main/zodSchemas/schemas";
 import { OverlayInteractiveContext } from "./overlayInteractive";
@@ -16,10 +16,14 @@ type TrackerPanelProps = {
 	children: ReactNode;
 };
 
+/** Room the toolbar needs below a panel; with less room left on screen it opens above the panel */
+const TOOLBAR_SPACE = 48;
+
 /**
  * Frame shared by all overlay windows: saved position and size, move/resize mode and a toolbar
  * that appears on hover. The overlay only receives the mouse while the settings are open, so
- * the toolbar is effectively a settings-mode control.
+ * the toolbar is effectively a settings-mode control. It sits outside the panel, so it never
+ * covers the content.
  */
 export function TrackerPanel({
 	label,
@@ -33,6 +37,9 @@ export function TrackerPanel({
 	const [moveMode, setMoveMode] = useState(false);
 	const [isHovered, setIsHovered] = useState(false);
 	const [hasFocus, setHasFocus] = useState(false);
+	const [toolbarAbove, setToolbarAbove] = useState(false);
+	const placeToolbar = (panel: Element) =>
+		setToolbarAbove(panel.getBoundingClientRect().bottom + TOOLBAR_SPACE > window.innerHeight);
 	const interactive = useContext(OverlayInteractiveContext);
 
 	useEffect(() => {
@@ -55,26 +62,40 @@ export function TrackerPanel({
 			bounds="parent"
 			disableDragging={!moveMode}
 			enableResizing={moveMode}
-			onMouseEnter={() => setIsHovered(true)}
+			onMouseEnter={(event: MouseEvent<HTMLElement>) => {
+				placeToolbar(event.currentTarget);
+				setIsHovered(true);
+			}}
 			onMouseLeave={() => setIsHovered(false)}
 			resizeHandleComponent={moveMode ? { bottomRight: <div className="RndResizeCircleHandle"></div> } : {}}
 		>
-			<section
-				className={isCollapsed ? "TrackerPanel TrackerPanelCollapsed" : "TrackerPanel"}
-				aria-label={label}
-				onFocus={() => setHasFocus(true)}
+			<div
+				className={isCollapsed ? "TrackerPanelFrame TrackerPanelFrameCollapsed" : "TrackerPanelFrame"}
+				onFocus={(event) => {
+					placeToolbar(event.currentTarget);
+					setHasFocus(true);
+				}}
 				onBlur={(event) => setHasFocus(event.currentTarget.contains(event.relatedTarget))}
 			>
-				{children}
+				<section
+					className={isCollapsed ? "TrackerPanel TrackerPanelCollapsed" : "TrackerPanel"}
+					aria-label={label}
+				>
+					{children}
+				</section>
 				{interactive && (isHovered || hasFocus || moveMode) && (
-					<footer className="TrackerPanelToolbar">
+					<footer
+						className={
+							toolbarAbove ? "TrackerPanelToolbar TrackerPanelToolbarAbove" : "TrackerPanelToolbar"
+						}
+					>
 						{toolbar}
 						<button className="PanelButton" onClick={() => setMoveMode(!moveMode)}>
 							{moveMode ? "Done" : "Move/Resize"}
 						</button>
 					</footer>
 				)}
-			</section>
+			</div>
 		</Rnd>
 	);
 }
