@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { ReactNode, useContext, useEffect, useState } from "react";
 import { TrackerPanel } from "../TrackerPanel";
 import { OverlayInteractiveContext } from "../overlayInteractive";
 
@@ -46,45 +46,44 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 		/>
 	);
 
-	const toolbar = draft ? (
-		<>
-			<button className="PanelButton" onClick={saveDraft}>
-				Save note
+	const editButtons = (kind: "act" | "zone", request: SaveNoteRequest, label: string) => {
+		if (!interactive) return null;
+		if (draft?.request.kind === kind)
+			return (
+				<>
+					<button className="PanelButton PanelButtonSmall" aria-label="Save note" onClick={saveDraft}>
+						Save
+					</button>
+					<button className="PanelButton PanelButtonSmall" onClick={() => setDraft(null)}>
+						Cancel
+					</button>
+				</>
+			);
+		// One note at a time, so switching can't drop the text typed so far
+		if (draft) return null;
+		return (
+			<button
+				className="PanelButton PanelButtonSmall"
+				aria-label={`Edit ${kind} note`}
+				onClick={() => setDraft({ request, label })}
+			>
+				Edit
 			</button>
-			<button className="PanelButton" onClick={() => setDraft(null)}>
-				Cancel
-			</button>
-		</>
-	) : (
-		zone && (
-			<>
-				<button
-					className="PanelButton"
-					onClick={() =>
-						setDraft({ request: { kind: "act", actName: zone.act, notes: zone.actNotes }, label: zone.act })
-					}
-				>
-					Edit act note
-				</button>
-				<button
-					className="PanelButton"
-					onClick={() =>
-						setDraft({
-							request: { kind: "zone", zoneCode: zone.zoneCode, notes: zone.zoneNotes },
-							label: zone.zone,
-						})
-					}
-				>
-					Edit zone note
-				</button>
-			</>
-		)
-	);
+		);
+	};
 
 	// The dropdowns can only be used while the settings are open; while playing a heading takes less room
+	const header = (kind: "act" | "zone", choice: ReactNode, request: SaveNoteRequest, label: string) => (
+		<div className="PanelNotesHeader">
+			{interactive ? choice : <h4 className="PanelNotesHeading">{label}</h4>}
+			{editButtons(kind, request, label)}
+		</div>
+	);
+
 	const notes = zone && (
 		<>
-			{interactive ? (
+			{header(
+				"act",
 				<select
 					className="PanelSelect"
 					aria-label="Act"
@@ -96,12 +95,13 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 							{act}
 						</option>
 					))}
-				</select>
-			) : (
-				<h4 className="PanelNotesHeading">{zone.act}</h4>
+				</select>,
+				{ kind: "act", actName: zone.act, notes: zone.actNotes },
+				zone.act,
 			)}
 			{editing?.request.kind === "act" ? noteEditor(editing) : <p className="PanelNotes">{zone.actNotes}</p>}
-			{interactive ? (
+			{header(
+				"zone",
 				<select
 					className="PanelSelect"
 					aria-label="Zone"
@@ -113,9 +113,9 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 							{zoneName}
 						</option>
 					))}
-				</select>
-			) : (
-				<h4 className="PanelNotesHeading">{zone.zone}</h4>
+				</select>,
+				{ kind: "zone", zoneCode: zone.zoneCode, notes: zone.zoneNotes },
+				zone.zone,
 			)}
 			{editing?.request.kind === "zone"
 				? noteEditor(editing)
@@ -126,8 +126,6 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 	if (inGuide) {
 		return (
 			<section className="GuideNotes" aria-label="Act and zone notes">
-				{/* On top, next to the notes they edit */}
-				{interactive && <div className="GuideNotesActions">{toolbar}</div>}
 				{notes}
 			</section>
 		);
@@ -138,7 +136,6 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 			label="Act and zone notes"
 			loadPosition={window.electron.getZoneOverlayPositionSettings}
 			savePosition={window.electron.saveZoneOverlayPositionSettings}
-			toolbar={toolbar}
 		>
 			{notes}
 		</TrackerPanel>
