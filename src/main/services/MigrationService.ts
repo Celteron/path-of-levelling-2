@@ -14,6 +14,7 @@ import {
 	ProfileId,
 } from "../zodSchemas/schemas.js";
 import { fillWithDefaults } from "../zodSchemas/fillWithDefaults.js";
+import { FONT_SIZE_MAX, FONT_SIZE_MIN } from "../fontSize.js";
 import {
 	findClientTxtPathForProfileId,
 	getBuildsRootPath,
@@ -67,7 +68,11 @@ export class MigrationService {
 		const globalSettings = objectFactory.getStoreService().getAllGlobalSettings();
 
 		const primaryDisplayHeight = screen.screen.getPrimaryDisplay().workAreaSize.height;
-		const defaultFontSize = Math.ceil((11 * primaryDisplayHeight) / 1080);
+		// Clamped: an invalid default would make the repair reset every global setting
+		const defaultFontSize = Math.min(
+			FONT_SIZE_MAX,
+			Math.max(FONT_SIZE_MIN, Math.ceil((11 * primaryDisplayHeight) / 1080)),
+		);
 
 		const repaired = fillWithDefaults(
 			GlobalSettingsZodSchema,
