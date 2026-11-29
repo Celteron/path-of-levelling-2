@@ -836,10 +836,21 @@ react-draggable {
 	overflow: visible;
 }
 
+/* Holds the panel and its toolbar, so keyboard focus can move between them */
+.TrackerPanelFrame {
+	position: absolute;
+	inset: 0;
+}
+
+.TrackerPanelFrameCollapsed {
+	position: relative;
+}
+
+/* Outside the panel, below it (or above it at the bottom of the screen), so it never covers content */
 .TrackerPanelToolbar {
 	position: absolute;
+	top: 100%;
 	right: 0;
-	bottom: 0;
 	left: 0;
 	z-index: 10;
 	display: flex;
@@ -849,14 +860,14 @@ react-draggable {
 	gap: 6px;
 	padding: 4px 6px;
 	background: var(--panel-bg-solid);
-	border-top: 1px solid var(--panel-border);
-}
-
-.TrackerPanelCollapsed .TrackerPanelToolbar {
-	top: 100%;
-	bottom: auto;
 	border: 1px solid var(--panel-border);
 	border-radius: 0 0 var(--panel-radius) var(--panel-radius);
+}
+
+.TrackerPanelToolbarAbove {
+	top: auto;
+	bottom: 100%;
+	border-radius: var(--panel-radius) var(--panel-radius) 0 0;
 }
 
 .PanelHeader {
@@ -933,14 +944,24 @@ react-draggable {
 	white-space: pre-wrap;
 }
 
-/* Notes inside the leveling guide, below the steps */
+/* Notes inside the leveling guide, below the steps. Steps and notes shrink in proportion to their
+   text when the panel is too small, and both grow back when it is resized larger */
 .GuideNotes {
 	display: flex;
 	flex-direction: column;
-	flex-shrink: 0;
-	max-height: 50%;
+	flex: 0 1 auto;
+	min-height: 4em;
 	overflow-y: auto;
 	border-top: 1px solid var(--panel-border);
+}
+
+/* Act or zone name above its note while playing, in place of the dropdown */
+.PanelNotesHeading {
+	margin: 0;
+	padding: 4px 10px 0;
+	font-size: 0.85em;
+	font-weight: 600;
+	color: var(--panel-muted);
 }
 
 /* The section scrolls as a whole instead of squeezing each note */
@@ -1073,7 +1094,8 @@ react-draggable {
 }
 
 .GuideSteps {
-	flex: 1;
+	flex: 1 1 auto;
+	min-height: 3em;
 	margin: 0;
 	padding: 6px 10px 6px 28px;
 	overflow-y: auto;
