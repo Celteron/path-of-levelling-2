@@ -194,19 +194,26 @@ export function GemSettingsComponent({
 				)}
 			</div>
 			{addingBuild && (
-				<div className="GemSettingsAddBuildContainer">
+				<form
+					className="GemSettingsAddBuildContainer"
+					onSubmit={(e) => {
+						e.preventDefault();
+						handleAddBuild();
+					}}
+				>
 					<input
 						type="text"
+						aria-label="New build name"
 						value={newBuildName}
 						onChange={(e) => setNewBuildName(e.target.value)}
 						placeholder="Enter new build name"
 						maxLength={BUILD_NAME_MAX_LENGTH}
 						className="GemSettingsAddBuildInput"
 					/>
-					<button className="GemSettingsAddBuildButton" onClick={handleAddBuild} disabled={!canAddBuild}>
+					<button className="GemSettingsAddBuildButton" disabled={!canAddBuild}>
 						Create
 					</button>
-				</div>
+				</form>
 			)}
 			{!addingBuild && (
 				<div className="GemSettingsBuildRow">
@@ -240,14 +247,13 @@ export function GemSettingsComponent({
 								className="GemSettingsLevelInput"
 							/>
 						</label>
-						<label>
-							<textarea
-								value={setup.gemLinks.join("\n")}
-								onChange={(e) => handleGemLinksChange(idx, e.target.value)}
-								rows={setup.gemLinks.length || 2}
-								className="GemSettingsLinksTextarea"
-							/>
-						</label>
+						<textarea
+							aria-label="Gem links"
+							value={setup.gemLinks.join("\n")}
+							onChange={(e) => handleGemLinksChange(idx, e.target.value)}
+							rows={setup.gemLinks.length || 2}
+							className="GemSettingsLinksTextarea"
+						/>
 						<button
 							className="GemSettingsRemoveBlockButton"
 							onClick={() => {

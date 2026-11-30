@@ -282,6 +282,7 @@ export function NotesSettingsPage<Note extends EditableNote>({
 						Copy {title} From:
 					</button>
 					<select
+						aria-label="Build to copy from"
 						className="NotesSettingsCopySelect"
 						value={buildToCopyName}
 						onChange={(event) => setBuildToCopyName(event.target.value)}
@@ -299,24 +300,26 @@ export function NotesSettingsPage<Note extends EditableNote>({
 			)}
 
 			{addingBuild && (
-				<div className="NotesSettingsAddBuildContainer">
+				<form
+					className="NotesSettingsAddBuildContainer"
+					onSubmit={(event) => {
+						event.preventDefault();
+						handleAddBuild();
+					}}
+				>
 					<input
 						type="text"
+						aria-label="New build name"
 						value={newBuildName}
 						onChange={(event) => setNewBuildName(event.target.value)}
 						placeholder="Enter new build name"
 						maxLength={BUILD_NAME_MAX_LENGTH}
 						className="NotesSettingsAddBuildInput"
 					/>
-					<button
-						type="button"
-						className="NotesSettingsAddBuildButton"
-						onClick={handleAddBuild}
-						disabled={!canAddBuild}
-					>
+					<button className="NotesSettingsAddBuildButton" disabled={!canAddBuild}>
 						Create
 					</button>
-				</div>
+				</form>
 			)}
 
 			<div className="NotesSettingsBlocksContainer">{editableNotes.map(renderNoteBlock)}</div>
