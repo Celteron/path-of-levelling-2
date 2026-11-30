@@ -59,6 +59,7 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	saveClientPath: async (clientTxtPath: string) => ipcRendererInvokePost("saveClientPath", clientTxtPath),
 
 	// Position Settings
+	getAppVersion: async () => ipcRendererInvokeGet("getAppVersion"),
 	getFontScalingFactor: async () => ipcRendererInvokeGet("getFontScalingFactor"),
 	getSettingsOverlayPositionSettings: async () => ipcRendererInvokeGet("getSettingsOverlayPositionSettings"),
 	saveSettingsOverlayPositionSettings: async (settingsOverlaySettings) =>
