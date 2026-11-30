@@ -1,8 +1,9 @@
 import { z } from "zod";
 
 /**
- * Repairs stored settings: fills missing keys, drops unknown ones and replaces every top-level key
- * that fails validation with its default, so one broken value doesn't reset all other settings.
+ * Repairs stored settings: fills missing keys, keeps unknown ones (another app version may use
+ * them) and replaces every top-level key that fails validation with its default, so one broken
+ * value doesn't reset all other settings.
  * Returns undefined if the settings are valid as they are.
  */
 export function fillWithDefaults<T extends z.ZodObject<z.ZodRawShape>>(
@@ -11,9 +12,10 @@ export function fillWithDefaults<T extends z.ZodObject<z.ZodRawShape>>(
 	current: object,
 ): z.infer<T> | undefined {
 	const check = schema.safeParse(current);
-	const keys = Object.keys(current);
-	const complete = keys.length === Object.keys(schema.shape).length && keys.every((key) => key in schema.shape);
+	const complete = Object.keys(schema.shape).every((key) => key in current);
 	if (check.success && complete) return undefined;
+
+	const unknownKeys = Object.fromEntries(Object.entries(current).filter(([key]) => !(key in schema.shape)));
 
 	const merged: Record<string, unknown> = { ...defaults, ...current };
 	for (const issue of check.error?.issues ?? []) {
@@ -21,5 +23,5 @@ export function fillWithDefaults<T extends z.ZodObject<z.ZodRawShape>>(
 		if (typeof key === "string" && key in defaults) merged[key] = defaults[key as keyof typeof defaults];
 	}
 	const repaired = schema.safeParse(merged);
-	return repaired.success ? repaired.data : defaults;
+	return { ...unknownKeys, ...(repaired.success ? repaired.data : defaults) };
 }
