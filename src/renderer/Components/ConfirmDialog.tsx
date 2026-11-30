@@ -47,9 +47,16 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
 
 function ConfirmDialog({ question, onAnswer }: { question: PendingQuestion; onAnswer: (confirmed: boolean) => void }) {
 	const cancelRef = useRef<HTMLButtonElement>(null);
+	const confirmRef = useRef<HTMLButtonElement>(null);
 
 	// Cancel is focused so a stray Enter never discards or deletes anything
-	useEffect(() => cancelRef.current?.focus(), []);
+	useEffect(() => {
+		const focusedBefore = document.activeElement;
+		cancelRef.current?.focus();
+		return () => {
+			if (focusedBefore instanceof HTMLElement) focusedBefore.focus();
+		};
+	}, []);
 
 	return (
 		<div className="ConfirmBackdrop">
@@ -60,6 +67,11 @@ function ConfirmDialog({ question, onAnswer }: { question: PendingQuestion; onAn
 				aria-labelledby="confirm-dialog-message"
 				onKeyDown={(event) => {
 					if (event.key === "Escape") onAnswer(false);
+					if (event.key === "Tab") {
+						event.preventDefault();
+						const next = document.activeElement === cancelRef.current ? confirmRef : cancelRef;
+						next.current?.focus();
+					}
 				}}
 			>
 				<p id="confirm-dialog-message">{question.message}</p>
@@ -67,7 +79,7 @@ function ConfirmDialog({ question, onAnswer }: { question: PendingQuestion; onAn
 					<button ref={cancelRef} onClick={() => onAnswer(false)}>
 						Cancel
 					</button>
-					<button className="ConfirmDialogConfirm" onClick={() => onAnswer(true)}>
+					<button ref={confirmRef} className="ConfirmDialogConfirm" onClick={() => onAnswer(true)}>
 						{question.confirmLabel}
 					</button>
 				</div>
