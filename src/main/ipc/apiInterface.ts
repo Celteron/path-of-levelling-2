@@ -1,6 +1,6 @@
 // Extend the 'Window' interface to include all the methods that we put in preload.cts,
 
-import { ActNote, ZoneNote, OverlayPosition } from "../zodSchemas/schemas.js";
+import { ActNote, ZoneNote, OverlayPanel, OverlayPosition } from "../zodSchemas/schemas.js";
 
 // so that in react land we can write 'window.electron.someMethod' with type safety.
 declare global {
@@ -59,17 +59,8 @@ declare global {
 			postAddNewBuildFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
 			postDeleteBuildFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
 
-			// Position Settings
-			getSettingsOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveSettingsOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getZoneOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveZoneOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getLayoutImagesOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveLayoutImagesOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getLevelOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveLevelOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getGemOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveGemOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
+			getOverlayPosition: (panel: OverlayPanel) => Promise<OverlayPosition>;
+			saveOverlayPosition: (panel: OverlayPanel, position: OverlayPosition) => void;
 
 			/// --- TRACKERS --- //
 			// Zone Tracker
@@ -104,8 +95,6 @@ declare global {
 			postGuideStep: (delta: 1 | -1) => Promise<GuideDataDto>;
 			postGuideReset: () => Promise<GuideDataDto>;
 			saveGuidePrefs: (prefs: GuidePrefsRequest) => Promise<GuideDataDto>;
-			getGuideOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveGuideOverlayPositionSettings: (guideSettings: OverlayPosition) => void;
 			getLevelState: () => Promise<LevelDataDto>;
 
 			// Gem Tracker

@@ -4,17 +4,8 @@
 /** Mapping from channel name to return type sent from Main->Renderer */
 type channelReturnTypeMapping = {
 	// --- SETTINGS --- //
-	// Position Settings
-	getSettingsOverlayPositionSettings: OverlayPosition;
-	saveSettingsOverlayPositionSettings: void;
-	getZoneOverlayPositionSettings: OverlayPosition;
-	saveZoneOverlayPositionSettings: void;
-	getLayoutImagesOverlayPositionSettings: OverlayPosition;
-	saveLayoutImagesOverlayPositionSettings: void;
-	getLevelOverlayPositionSettings: OverlayPosition;
-	saveLevelOverlayPositionSettings: void;
-	getGemOverlayPositionSettings: OverlayPosition;
-	saveGemOverlayPositionSettings: void;
+	getOverlayPosition: OverlayPosition;
+	saveOverlayPosition: void;
 
 	getAppVersion: string;
 	getFontSize: number;
@@ -92,8 +83,6 @@ type channelReturnTypeMapping = {
 	postGuideStep: GuideDataDto;
 	postGuideReset: GuideDataDto;
 	saveGuidePrefs: GuideDataDto;
-	getGuideOverlayPositionSettings: OverlayPosition;
-	saveGuideOverlayPositionSettings: void;
 	getLevelState: LevelDataDto;
 
 	// Gem Tracker
@@ -105,12 +94,8 @@ type channelReturnTypeMapping = {
 /** Mapping from channel name to request type sent from Renderer->Main */
 type channelRequestTypeMapping = {
 	// --- SETTINGS --- //
-	// Position Settings
-	saveSettingsOverlayPositionSettings: OverlayPosition;
-	saveZoneOverlayPositionSettings: OverlayPosition;
-	saveLayoutImagesOverlayPositionSettings: OverlayPosition;
-	saveLevelOverlayPositionSettings: OverlayPosition;
-	saveGemOverlayPositionSettings: OverlayPosition;
+	getOverlayPosition: import("../zodSchemas/schemas.js").OverlayPanel;
+	saveOverlayPosition: { panel: import("../zodSchemas/schemas.js").OverlayPanel; position: OverlayPosition };
 
 	saveFontSize: number;
 	saveOverlayOpacity: number;
@@ -153,7 +138,6 @@ type channelRequestTypeMapping = {
 	// Leveling Guide
 	postGuideStep: 1 | -1;
 	saveGuidePrefs: GuidePrefsRequest;
-	saveGuideOverlayPositionSettings: OverlayPosition;
 };
 
 // --- Settings --- //

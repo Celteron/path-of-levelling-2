@@ -58,27 +58,9 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	getClientPath: async () => ipcRendererInvokeGet("getClientPath"),
 	saveClientPath: async (clientTxtPath: string) => ipcRendererInvokePost("saveClientPath", clientTxtPath),
 
-	// Position Settings
+	getOverlayPosition: async (panel) => ipcRendererInvokePost("getOverlayPosition", panel),
+	saveOverlayPosition: async (panel, position) => ipcRendererInvokePost("saveOverlayPosition", { panel, position }),
 	getAppVersion: async () => ipcRendererInvokeGet("getAppVersion"),
-	getSettingsOverlayPositionSettings: async () => ipcRendererInvokeGet("getSettingsOverlayPositionSettings"),
-	saveSettingsOverlayPositionSettings: async (settingsOverlaySettings) =>
-		ipcRendererInvokePost("saveSettingsOverlayPositionSettings", settingsOverlaySettings),
-
-	getZoneOverlayPositionSettings: async () => ipcRendererInvokeGet("getZoneOverlayPositionSettings"),
-	saveZoneOverlayPositionSettings: async (zoneSettings) =>
-		ipcRendererInvokePost("saveZoneOverlayPositionSettings", zoneSettings),
-
-	getLayoutImagesOverlayPositionSettings: async () => ipcRendererInvokeGet("getLayoutImagesOverlayPositionSettings"),
-	saveLayoutImagesOverlayPositionSettings: async (layoutImagesSettings) =>
-		ipcRendererInvokePost("saveLayoutImagesOverlayPositionSettings", layoutImagesSettings),
-
-	getLevelOverlayPositionSettings: async () => ipcRendererInvokeGet("getLevelOverlayPositionSettings"),
-	saveLevelOverlayPositionSettings: async (levelSettings) =>
-		ipcRendererInvokePost("saveLevelOverlayPositionSettings", levelSettings),
-
-	getGemOverlayPositionSettings: async () => ipcRendererInvokeGet("getGemOverlayPositionSettings"),
-	saveGemOverlayPositionSettings: async (gemSettings) =>
-		ipcRendererInvokePost("saveGemOverlayPositionSettings", gemSettings),
 
 	// Methods for the zone tracker
 	subscribeToZoneNotesUpdates: (callback) => {
@@ -115,9 +97,6 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	postGuideStep: async (delta: 1 | -1) => ipcRendererInvokePost("postGuideStep", delta),
 	postGuideReset: async () => ipcRendererInvokeGet("postGuideReset"),
 	saveGuidePrefs: async (prefs: GuidePrefsRequest) => ipcRendererInvokePost("saveGuidePrefs", prefs),
-	getGuideOverlayPositionSettings: async () => ipcRendererInvokeGet("getGuideOverlayPositionSettings"),
-	saveGuideOverlayPositionSettings: async (guideSettings) =>
-		ipcRendererInvokePost("saveGuideOverlayPositionSettings", guideSettings),
 
 	// Methods for the level tracker
 	subscribeToLevelUpdates: (callback) => {

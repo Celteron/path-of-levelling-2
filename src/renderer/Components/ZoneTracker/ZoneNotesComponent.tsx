@@ -132,11 +132,7 @@ export function ZoneNotesComponent({ inGuide }: { inGuide: boolean }) {
 	}
 
 	return (
-		<TrackerPanel
-			label="Act and zone notes"
-			loadPosition={window.electron.getZoneOverlayPositionSettings}
-			savePosition={window.electron.saveZoneOverlayPositionSettings}
-		>
+		<TrackerPanel label="Act and zone notes" panel="zoneNotes">
 			{notes}
 		</TrackerPanel>
 	);

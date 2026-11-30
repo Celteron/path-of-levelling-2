@@ -438,54 +438,13 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return zoneTracker().resetZoneNoteForZone(zoneCode);
 	});
 
-	// Handle UI window position events
-	ipcMainHandle("getSettingsOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getSettingsOverlayPositionSettings();
-	});
+	ipcMainHandle("getOverlayPosition", async (_, panel) =>
+		objectFactory.getSettingsService().getOverlayPosition(panel),
+	);
 
-	ipcMainHandle("saveSettingsOverlayPositionSettings", async (event, settingsOverlaySettings) => {
-		objectFactory.getSettingsService().saveSettingsOverlayPositionSettings(settingsOverlaySettings);
-	});
-
-	ipcMainHandle("getZoneOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getZoneOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveZoneOverlayPositionSettings", async (_, zoneSettings) => {
-		objectFactory.getSettingsService().saveZoneOverlayPositionSettings(zoneSettings);
-	});
-
-	ipcMainHandle("getLayoutImagesOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getLayoutImagesOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveLayoutImagesOverlayPositionSettings", async (event, layoutImageSettings) => {
-		objectFactory.getSettingsService().saveLayoutImagesOverlayPositionSettings(layoutImageSettings);
-	});
-
-	ipcMainHandle("getLevelOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getLevelOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveLevelOverlayPositionSettings", async (_, levelSettings) => {
-		objectFactory.getSettingsService().saveLevelOverlayPositionSettings(levelSettings);
-	});
-
-	ipcMainHandle("getGemOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getGemOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveGemOverlayPositionSettings", async (_, gemSettings) => {
-		objectFactory.getSettingsService().saveGemOverlayPositionSettings(gemSettings);
-	});
-
-	ipcMainHandle("getGuideOverlayPositionSettings", async () => {
-		return objectFactory.getGuideTracker().getOverlayPosition();
-	});
-
-	ipcMainHandle("saveGuideOverlayPositionSettings", async (_, guideSettings) => {
-		objectFactory.getGuideTracker().saveOverlayPosition(guideSettings);
-	});
+	ipcMainHandle("saveOverlayPosition", async (_, request) =>
+		objectFactory.getSettingsService().saveOverlayPosition(request),
+	);
 }
 
 let failedHotkeys: HotkeyAction[] = [];

@@ -14,12 +14,7 @@ export function LayoutImagesComponent() {
 	}, []);
 
 	return (
-		<TrackerPanel
-			label="Zone layouts"
-			collapsed={images.length === 0}
-			loadPosition={window.electron.getLayoutImagesOverlayPositionSettings}
-			savePosition={window.electron.saveLayoutImagesOverlayPositionSettings}
-		>
+		<TrackerPanel label="Zone layouts" collapsed={images.length === 0} panel="layoutImages">
 			{images.length === 0 ? (
 				<p className="PanelMuted PanelEmpty">No layout for this zone</p>
 			) : (

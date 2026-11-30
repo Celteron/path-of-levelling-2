@@ -89,6 +89,13 @@ export const OverlayPositionZodSchema = z.object({
 	width: z.string(),
 });
 
+export const OverlayPanelZodSchema = z.enum(["settings", "zoneNotes", "layoutImages", "level", "gem", "guide"]);
+export type OverlayPanel = z.infer<typeof OverlayPanelZodSchema>;
+export const SaveOverlayPositionZodSchema = z.object({
+	panel: OverlayPanelZodSchema,
+	position: OverlayPositionZodSchema,
+});
+
 export const UiSettingsZodSchema = z.object({
 	settingsOverlayPosition: OverlayPositionZodSchema,
 	zoneTrackerPosition: OverlayPositionZodSchema,

@@ -1,14 +1,13 @@
 import { MouseEvent, ReactNode, useContext, useEffect, useState } from "react";
 import { Rnd } from "react-rnd";
-import { OverlayPosition } from "../../main/zodSchemas/schemas";
+import { OverlayPanel } from "../../main/zodSchemas/schemas";
 import { OverlayInteractiveContext } from "./overlayInteractive";
 import { useOverlayPosition } from "./useOverlayPosition";
 
 type TrackerPanelProps = {
 	/** Accessible name of the panel */
 	label: string;
-	loadPosition: () => Promise<OverlayPosition>;
-	savePosition: (position: OverlayPosition) => void;
+	panel: OverlayPanel;
 	/** Panel-specific controls, shown next to Move/Resize while the panel is hovered */
 	toolbar?: ReactNode;
 	/** Shrinks the panel to its content, e.g. while there is nothing to show */
@@ -25,15 +24,8 @@ const TOOLBAR_SPACE = 48;
  * the toolbar is effectively a settings-mode control. It sits outside the panel, so it never
  * covers the content.
  */
-export function TrackerPanel({
-	label,
-	loadPosition,
-	savePosition,
-	toolbar,
-	collapsed = false,
-	children,
-}: TrackerPanelProps) {
-	const { position, onDragStop, onResizeStop } = useOverlayPosition(loadPosition, savePosition);
+export function TrackerPanel({ label, panel, toolbar, collapsed = false, children }: TrackerPanelProps) {
+	const { position, onDragStop, onResizeStop } = useOverlayPosition(panel);
 	const [moveMode, setMoveMode] = useState(false);
 	const [isHovered, setIsHovered] = useState(false);
 	const [hasFocus, setHasFocus] = useState(false);

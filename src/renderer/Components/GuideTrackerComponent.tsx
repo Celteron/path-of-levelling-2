@@ -103,8 +103,7 @@ export function GuideTrackerComponent({ renderNotes }: { renderNotes?: (inGuide:
 	return (
 		<TrackerPanel
 			label="Leveling guide"
-			loadPosition={window.electron.getGuideOverlayPositionSettings}
-			savePosition={window.electron.saveGuideOverlayPositionSettings}
+			panel="guide"
 			toolbar={
 				<>
 					<button

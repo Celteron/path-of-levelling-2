@@ -25,11 +25,7 @@ export function GemTrackerComponent() {
 	};
 
 	return (
-		<TrackerPanel
-			label="Gems"
-			loadPosition={window.electron.getGemOverlayPositionSettings}
-			savePosition={window.electron.saveGemOverlayPositionSettings}
-		>
+		<TrackerPanel label="Gems" panel="gem">
 			{gems && (
 				<>
 					<select
