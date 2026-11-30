@@ -216,8 +216,6 @@ export const DefaultPoE2GameSettings = GameSettingsZodSchema.extend({
 });
 
 export type GameSettings = z.infer<typeof GameSettingsZodSchema>;
-export type LastSessionState = z.infer<typeof LastSessionStateZodSchema>;
-export type UiSettings = z.infer<typeof UiSettingsZodSchema>;
 export type OverlayPosition = z.infer<typeof OverlayPositionZodSchema>;
 export type StoredCampaignTimer = z.infer<typeof StoredCampaignTimerZodSchema>;
 

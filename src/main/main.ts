@@ -1,4 +1,4 @@
-import { app, BrowserWindow, globalShortcut, shell, Menu, screen, Tray, nativeImage, net } from "electron";
+import { app, BrowserWindow, globalShortcut, shell, Menu, Tray, nativeImage, net } from "electron";
 import log from "electron-log";
 import { OVERLAY_WINDOW_OPTS, OverlayController } from "electron-overlay-window";
 import electronUpdater, { type AppUpdater } from "electron-updater";
@@ -169,11 +169,6 @@ function pauseTimerWhileAway(mainWindow: BrowserWindow) {
 }
 
 function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatcherService) {
-	ipcMainHandle("getFontScalingFactor", async () => {
-		const { height } = screen.getPrimaryDisplay().workAreaSize;
-		return height / 1080; // return a scaling factor to scale up text with resolution
-	});
-
 	ipcMainHandle("getAppVersion", async () => app.getVersion());
 
 	ipcMainHandle("getFontSize", async () => {

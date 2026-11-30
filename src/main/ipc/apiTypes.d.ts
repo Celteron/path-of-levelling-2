@@ -17,7 +17,6 @@ type channelReturnTypeMapping = {
 	saveGemOverlayPositionSettings: void;
 
 	getAppVersion: string;
-	getFontScalingFactor: number;
 	getFontSize: number;
 	saveFontSize: number;
 	getOverlayOpacity: number;

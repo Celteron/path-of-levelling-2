@@ -9,7 +9,6 @@ declare global {
 			// --- SETTINGS --- //
 			subscribeToHotkeys: (callback: (hotkeyEvent: HotkeyEvent) => void) => () => void;
 			getAppVersion: () => Promise<string>;
-			getFontScalingFactor: () => Promise<number>;
 			getFontSize: () => Promise<number>;
 			saveFontSize: (fontSize: number) => Promise<number>;
 			getOverlayOpacity: () => Promise<number>;
