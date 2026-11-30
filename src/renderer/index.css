@@ -321,11 +321,6 @@ react-draggable {
 	margin-bottom: 8px;
 }
 
-.GemSettingsBuildRow label {
-	white-space: nowrap;
-	/* Prevent label from wrapping */
-}
-
 .BuildPickerDeleteButton {
 	background: #d9534f;
 	color: #fff;

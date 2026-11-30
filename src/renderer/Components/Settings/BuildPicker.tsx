@@ -16,7 +16,7 @@ export function BuildPicker({
 	allBuildNames: string[];
 	disabled?: boolean;
 	confirmLeave: () => Promise<boolean>;
-	reload: () => void;
+	reload: () => Promise<void>;
 	children?: ReactNode;
 }) {
 	const [addingBuild, setAddingBuild] = useState(false);
@@ -41,11 +41,13 @@ export function BuildPicker({
 
 	const handleAdd = () => {
 		if (parsedNewBuildName === undefined || !canAddBuild) return;
-		window.electron.addBuild(parsedNewBuildName).then(() => {
-			reload();
-			setAddingBuild(false);
-			setNewBuildName("");
-		});
+		window.electron
+			.addBuild(parsedNewBuildName)
+			.then(reload)
+			.then(() => {
+				setAddingBuild(false);
+				setNewBuildName("");
+			});
 	};
 
 	const handleDelete = async () => {

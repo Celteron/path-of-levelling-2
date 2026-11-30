@@ -3,6 +3,7 @@ import path from "path";
 import { LogWatcherService } from "./LogWatcherService.js";
 import {
 	OverlayPanel,
+	OverlayPanelZodSchema,
 	OverlayPosition,
 	readOverlayOpacity,
 	SaveOverlayPositionZodSchema,
@@ -123,7 +124,7 @@ export class SettingsService {
 	}
 
 	getOverlayPosition(panel: OverlayPanel): OverlayPosition {
-		return objectFactory.getStoreService().getGameSetting(POSITION_SETTING[panel]);
+		return objectFactory.getStoreService().getGameSetting(POSITION_SETTING[OverlayPanelZodSchema.parse(panel)]);
 	}
 
 	saveOverlayPosition(request: unknown) {

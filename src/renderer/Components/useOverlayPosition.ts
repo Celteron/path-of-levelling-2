@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { RndDragCallback, RndResizeCallback } from "react-rnd";
 import { OverlayPanel, OverlayPosition } from "../../main/zodSchemas/schemas";
 
@@ -8,11 +8,9 @@ import { OverlayPanel, OverlayPosition } from "../../main/zodSchemas/schemas";
  */
 export function useOverlayPosition(panel: OverlayPanel) {
 	const [position, setPosition] = useState<OverlayPosition>({ x: 0, y: 0, height: "200px", width: "400px" });
-	const panelOnMount = useRef(panel);
-
 	useEffect(() => {
-		window.electron.getOverlayPosition(panelOnMount.current).then(setPosition);
-	}, []);
+		window.electron.getOverlayPosition(panel).then(setPosition);
+	}, [panel]);
 
 	const save = (newPosition: OverlayPosition) => {
 		setPosition(newPosition);
