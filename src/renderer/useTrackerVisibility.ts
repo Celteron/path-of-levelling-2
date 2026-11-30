@@ -23,7 +23,7 @@ export function useTrackerVisibility(): { settingsOpen: boolean; visibility: Tra
 	useEffect(() => {
 		// Hotkeys pressed before the saved state arrives are newer than it
 		const liveChanges: Partial<TrackerVisibility> = {};
-		window.electron.subscribeToHotkeys(({ hotkey, value }) => {
+		const unsubscribe = window.electron.subscribeToHotkeys(({ hotkey, value }) => {
 			if (hotkey === "ToggleSettings") {
 				setSettingsOpen(value);
 				return;
@@ -32,6 +32,7 @@ export function useTrackerVisibility(): { settingsOpen: boolean; visibility: Tra
 			setVisibility((current) => current && { ...current, [FIELD_OF_HOTKEY[hotkey]]: value });
 		});
 		window.electron.getTrackerVisibility().then((saved) => setVisibility({ ...saved, ...liveChanges }));
+		return unsubscribe;
 	}, []);
 
 	return { settingsOpen, visibility };

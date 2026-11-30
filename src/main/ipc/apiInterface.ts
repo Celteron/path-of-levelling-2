@@ -7,7 +7,7 @@ declare global {
 	interface Window {
 		electron: {
 			// --- SETTINGS --- //
-			subscribeToHotkeys: (callback: (hotkeyEvent: HotkeyEvent) => void) => void;
+			subscribeToHotkeys: (callback: (hotkeyEvent: HotkeyEvent) => void) => () => void;
 			getFontScalingFactor: () => Promise<number>;
 			getFontSize: () => Promise<number>;
 			saveFontSize: (fontSize: number) => Promise<number>;

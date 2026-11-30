@@ -169,7 +169,7 @@ export function GeneralSettingsComponent({
 						/>
 						<button
 							className="SaveClientPathSettingsButton"
-							title="saveClientPath"
+							aria-label="Save Client.txt path"
 							onClick={handleSaveClientPathClicked}
 						>
 							{getClientPathSaveButtonText()}
