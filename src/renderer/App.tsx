@@ -1,5 +1,4 @@
 import { CSSProperties, useEffect, useState } from "react";
-import "./App.css";
 import { GemTrackerComponent } from "./Components/GemTrackerComponent";
 import { GuideTrackerComponent } from "./Components/GuideTrackerComponent";
 import { LevelTrackerComponent } from "./Components/LevelTrackerComponent";
