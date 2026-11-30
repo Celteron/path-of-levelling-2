@@ -4,6 +4,7 @@ import { useConfirm } from "../useConfirm";
 
 const ADD_BUILD = "__add__";
 
+// main changes the build, the page reloads its own state after
 export function BuildPicker({
 	selectedBuild,
 	allBuildNames,

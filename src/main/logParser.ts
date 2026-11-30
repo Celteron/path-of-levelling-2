@@ -14,6 +14,7 @@ export interface LogChunkData {
 }
 
 const newZoneRegex = /Generating level (\d+) area "(.*)" with seed/;
+// chat lines dont have " : " after the bracket
 const levelUpRegex = /\] : (\S+) \([^)]+\) is now level (\d+)$/;
 // The client connects to the login server when logging in and when returning to character
 // select, and writes a banner when the game starts. Anchored to the client's own line format,
