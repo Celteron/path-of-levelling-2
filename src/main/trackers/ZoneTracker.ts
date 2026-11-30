@@ -16,6 +16,33 @@ import {
 } from "../zodSchemas/schemas.js";
 import { guideCoversZoneNote } from "../levelingGuide.js";
 
+type Note = ActNote | ZoneNote;
+const actId = (note: ActNote) => note.actName;
+const zoneId = (note: ZoneNote) => note.zoneCode;
+
+function withOwnNotes<T extends Note>(shippedNotes: T[], ownNotes: T[], idOf: (note: T) => string): T[] {
+	return shippedNotes.map((note) => {
+		const ownNote = ownNotes.find((own) => idOf(own) === idOf(note));
+		return {
+			...note,
+			lockNoteOption: ownNote?.lockNoteOption ?? note.lockNoteOption,
+			notes: ownNote?.notes ?? note.notes,
+		};
+	});
+}
+
+function notesToKeep<T extends Note>(newNotes: T[], shippedNotes: T[], idOf: (note: T) => string): T[] {
+	const isOwn = (note: T) => note.notes !== shippedNotes.find((shipped) => idOf(shipped) === idOf(note))?.notes;
+	const isLocked = (note: T) =>
+		note.lockNoteOption === LockNoteOptionZodSchema.enum.locked ||
+		note.lockNoteOption === LockNoteOptionZodSchema.enum.lockedCannotUnlock;
+
+	const ownNotes = newNotes
+		.filter(isOwn)
+		.map((note) => ({ ...note, lockNoteOption: LockNoteOptionZodSchema.enum.lockedCannotUnlock }));
+	return [...ownNotes, ...newNotes.filter((note) => !isOwn(note) && isLocked(note))];
+}
+
 export class ZoneTracker {
 	actName: string = "Act 1";
 	zoneName: string = "The Riverwood";
@@ -106,22 +133,11 @@ export class ZoneTracker {
 	 * of act notes in memory.
 	 */
 	loadActNotes() {
-		const currentBuild = objectFactory
-			.getStoreService()
-			.getBuild(objectFactory.getSettingsService().getBuildName());
-		const userActNotes = currentBuild === undefined ? [] : currentBuild.actNotes;
-
-		// Zip together the default act notes and user's act notes
-		this.allActNotes = this.defaultActAndZoneNotes.actNotes.map((actNote) => {
-			const userActNote = userActNotes.find((userActNotes) => userActNotes.actName === actNote.actName);
-
-			return {
-				lockNoteOption: userActNote?.lockNoteOption ?? actNote.lockNoteOption,
-				actName: actNote.actName,
-				notes: userActNote?.notes ?? actNote.notes,
-			};
-		});
-
+		this.allActNotes = withOwnNotes(
+			this.defaultActAndZoneNotes.actNotes,
+			this.currentBuild()?.actNotes ?? [],
+			actId,
+		);
 		// Re-select the current Act and Zone to reload those notes into this.actNote and this.zoneNote
 		this.saveZoneFromCode(this.zoneCode, true);
 	}
@@ -130,64 +146,36 @@ export class ZoneTracker {
 	 * of zone notes in memory.
 	 */
 	loadZoneNotes() {
-		const currentBuild = objectFactory
-			.getStoreService()
-			.getBuild(objectFactory.getSettingsService().getBuildName());
-		const userZoneNotes = currentBuild === undefined ? [] : currentBuild.zoneNotes;
-
-		// Zip together the default zone notes and user's zone notes
-		this.allZoneNotes = this.defaultActAndZoneNotes.zoneNotes.map((zoneNote) => {
-			const userZoneNote = userZoneNotes.find((userZoneNotes) => userZoneNotes.zoneCode === zoneNote.zoneCode);
-
-			return {
-				lockNoteOption: userZoneNote?.lockNoteOption ?? zoneNote.lockNoteOption,
-				zoneCode: zoneNote.zoneCode,
-				zoneName: zoneNote.zoneName,
-				notes: userZoneNote?.notes ?? zoneNote.notes,
-			};
-		});
-
+		this.allZoneNotes = withOwnNotes(
+			this.defaultActAndZoneNotes.zoneNotes,
+			this.currentBuild()?.zoneNotes ?? [],
+			zoneId,
+		);
 		// Re-select the current Act and Zone to re-load those notes into this.actNote and this.zoneNote
 		this.saveZoneFromCode(this.zoneCode, true);
 	}
 
-	saveActNotes(buildName: string, newActNotes: Array<ActNote>) {
-		// Notes which are different to the default note must be saved with lockedCannotUnlock
-		const customActNotesToSave = newActNotes
-			.filter(
-				(newActNote) =>
-					newActNote.notes !==
-					this.defaultActAndZoneNotes.actNotes.find(
-						(defaultActNote) => defaultActNote.actName == newActNote.actName,
-					)?.notes,
-			)
-			.map((customActNote) => ({
-				...customActNote,
-				lockNoteOption: LockNoteOptionZodSchema.enum.lockedCannotUnlock,
-			}));
+	private currentBuild() {
+		return objectFactory.getStoreService().getBuild(objectFactory.getSettingsService().getBuildName());
+	}
 
-		// Get the rest of the locked notes - these can remain as just 'locked'
-		const lockedActNotesToSave = newActNotes.filter(
-			(newActNote) =>
-				(newActNote.lockNoteOption === LockNoteOptionZodSchema.enum.locked ||
-					newActNote.lockNoteOption === LockNoteOptionZodSchema.enum.lockedCannotUnlock) &&
-				!customActNotesToSave.some((customActNote) => customActNote.actName === newActNote.actName),
-		);
-
-		// Zip the lists together for saving
-		const actNotesToSave = [...customActNotesToSave, ...lockedActNotesToSave];
-
-		// Save the new notes to build - create a new build if required
-		objectFactory.getStoreService().setBuild(buildName, {
-			...(objectFactory.getStoreService().getBuild(buildName) ?? {
-				buildName: buildName,
+	private saveBuildNotes(buildName: string, notes: { actNotes: ActNote[] } | { zoneNotes: ZoneNote[] }) {
+		const storeService = objectFactory.getStoreService();
+		storeService.setBuild(buildName, {
+			...(storeService.getBuild(buildName) ?? {
+				buildName,
 				gemBuild: DefaultGemBuild.parse({}),
+				actNotes: [],
 				zoneNotes: [],
 			}),
-			actNotes: actNotesToSave,
+			...notes,
 		});
+	}
 
-		// Re-load the notes from the build store into memory
+	saveActNotes(buildName: string, newActNotes: Array<ActNote>) {
+		this.saveBuildNotes(buildName, {
+			actNotes: notesToKeep(newActNotes, this.defaultActAndZoneNotes.actNotes, actId),
+		});
 		this.loadActNotes();
 	}
 
@@ -232,42 +220,9 @@ export class ZoneTracker {
 	}
 
 	saveZoneNotes(buildName: string, newZoneNotes: Array<ZoneNote>) {
-		// Notes which are different to the default note must be saved with lockedCannotUnlock
-		const customZoneNotesToSave = newZoneNotes
-			.filter(
-				(newZoneNote) =>
-					newZoneNote.notes !==
-					this.defaultActAndZoneNotes.zoneNotes.find(
-						(defaultZoneNote) => defaultZoneNote.zoneCode == newZoneNote.zoneCode,
-					)?.notes,
-			)
-			.map((customZoneNote) => ({
-				...customZoneNote,
-				lockNoteOption: LockNoteOptionZodSchema.enum.lockedCannotUnlock,
-			}));
-
-		// Get the rest of the locked or lockedCannotUnlock notes - these can keep their status
-		const lockedZoneNotesToSave = newZoneNotes.filter(
-			(newZoneNote) =>
-				(newZoneNote.lockNoteOption === LockNoteOptionZodSchema.enum.locked ||
-					newZoneNote.lockNoteOption === LockNoteOptionZodSchema.enum.lockedCannotUnlock) &&
-				!customZoneNotesToSave.some((customZoneNote) => customZoneNote.zoneCode === newZoneNote.zoneCode),
-		);
-
-		// Zip the lists together for saving
-		const zoneNotesToSave = [...customZoneNotesToSave, ...lockedZoneNotesToSave];
-
-		// Save the new notes to build - create a new build if required
-		objectFactory.getStoreService().setBuild(buildName, {
-			...(objectFactory.getStoreService().getBuild(buildName) ?? {
-				buildName: buildName,
-				gemBuild: DefaultGemBuild.parse({}),
-				actNotes: [],
-			}),
-			zoneNotes: zoneNotesToSave,
+		this.saveBuildNotes(buildName, {
+			zoneNotes: notesToKeep(newZoneNotes, this.defaultActAndZoneNotes.zoneNotes, zoneId),
 		});
-
-		// Re-load the notes from the build store into memory
 		this.loadZoneNotes();
 	}
 
