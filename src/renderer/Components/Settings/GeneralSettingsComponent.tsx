@@ -76,6 +76,11 @@ export function GeneralSettingsComponent({
 		window.electron.getCampaignRunsFolder().then(setCampaignRunsFolder);
 	}, []);
 
+	const [characterName, setCharacterName] = useState("");
+	useEffect(() => {
+		window.electron.getCharacterName().then(setCharacterName);
+	}, []);
+
 	const getClientPathSaveButtonText = () => {
 		if (isClientPathSaveClicked) {
 			return "Saved!";
@@ -132,6 +137,25 @@ export function GeneralSettingsComponent({
 				<span>{Math.round(overlayOpacity * 100)}%</span>
 			</div>
 			<HotkeySettings />
+			<form
+				className="CampaignRunsFolderWrapper"
+				onSubmit={(e) => {
+					e.preventDefault();
+					window.electron.saveCharacterName(characterName).then(setCharacterName);
+				}}
+			>
+				<label className="SettingsLabel" htmlFor="character-name">
+					Character name
+				</label>
+				<input
+					id="character-name"
+					className="ClientPathInput"
+					value={characterName}
+					onChange={(e) => setCharacterName(e.target.value)}
+					title="Only level ups of this character count, not the ones of party members. Leave empty to count all."
+				/>
+				<button aria-label="Save character name">Save</button>
+			</form>
 			<div className="CampaignRunsFolderWrapper">
 				<label className="SettingsLabel" htmlFor="campaign-runs-folder">
 					Campaign runs folder

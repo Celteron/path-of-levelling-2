@@ -74,6 +74,17 @@ export class SettingsService {
 		return undefined;
 	}
 
+	getCharacterName(): string {
+		return objectFactory.getStoreService().getGameSetting("characterName");
+	}
+
+	saveCharacterName(characterName: unknown): string {
+		if (typeof characterName === "string") {
+			objectFactory.getStoreService().setGameSetting("characterName", characterName.trim());
+		}
+		return this.getCharacterName();
+	}
+
 	getClientTxtPath(): string {
 		return objectFactory.getStoreService().getGameSetting("clientTxtPath");
 	}

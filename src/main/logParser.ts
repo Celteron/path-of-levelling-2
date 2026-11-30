@@ -14,7 +14,7 @@ export interface LogChunkData {
 }
 
 const newZoneRegex = /Generating level (\d+) area "(.*)" with seed/;
-const levelUpRegex = /is now level (\d+)/;
+const levelUpRegex = /\] : (\S+) \([^)]+\) is now level (\d+)$/;
 // The client connects to the login server when logging in and when returning to character
 // select, and writes a banner when the game starts. Anchored to the client's own line format,
 // so chat messages containing these words do not count.
@@ -24,13 +24,14 @@ const loginScreenRegex = /\] Connected to \S+\.login\.|\*\*\*\*\* LOG FILE OPENI
  * Parses the lines appended to Client.txt since the last read. The file is polled, so one chunk
  * can contain several zone changes or level ups; the latest one is the current state.
  */
-export function parseLogChunk(newLines: string): LogChunkData {
+export function parseLogChunk(newLines: string, characterName = ""): LogChunkData {
+	const ownName = characterName.trim().toLowerCase();
 	const data: LogChunkData = { playerLevel: 0, monsterLevel: 0, zoneCode: "", zoneCodes: [] };
 
 	for (const line of newLines.split(/\r?\n/)) {
 		const levelUp = line.match(levelUpRegex);
 		if (levelUp) {
-			data.playerLevel = parseInt(levelUp[1]);
+			if (!ownName || levelUp[1].toLowerCase() === ownName) data.playerLevel = parseInt(levelUp[2]);
 			continue;
 		}
 

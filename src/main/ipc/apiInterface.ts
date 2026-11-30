@@ -21,6 +21,8 @@ declare global {
 			postHotkeysPaused: (paused: boolean) => Promise<void>;
 			/** Returns the folder in use afterwards: the default for an empty one, the old one for an invalid one */
 			saveCampaignRunsFolder: (folder: string) => Promise<string>;
+			getCharacterName: () => Promise<string>;
+			saveCharacterName: (characterName: string) => Promise<string>;
 
 			// Client.txt tracking
 			getIsClientWatcherActive: () => Promise<boolean>;
