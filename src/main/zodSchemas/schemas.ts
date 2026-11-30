@@ -157,6 +157,7 @@ const allTrackersShown = {
 export const GameSettingsZodSchema = z.object({
 	version: z.number(),
 	clientTxtPath: z.string(),
+	characterName: z.string(),
 	buildName: z.string(),
 	lastSessionState: LastSessionStateZodSchema,
 	uiSettings: UiSettingsZodSchema,
@@ -171,6 +172,7 @@ export const GameSettingsZodSchema = z.object({
 export const DefaultPoE1GameSettings = GameSettingsZodSchema.extend({
 	version: z.number().default(1),
 	clientTxtPath: z.string().default("C:/SteamLibrary/steamapps/common/Path of Exile/logs/Client.txt"),
+	characterName: z.string().default(""),
 	buildName: z.string().default("Default"),
 	lastSessionState: LastSessionStateZodSchema.default({
 		zoneCode: "1_1_1",
@@ -193,6 +195,7 @@ export const DefaultPoE1GameSettings = GameSettingsZodSchema.extend({
 export const DefaultPoE2GameSettings = GameSettingsZodSchema.extend({
 	version: z.number().default(1),
 	clientTxtPath: z.string().default("C:/SteamLibrary/steamapps/common/Path of Exile 2/logs/Client.txt"),
+	characterName: z.string().default(""),
 	buildName: z.string().default("Default"),
 	lastSessionState: LastSessionStateZodSchema.default({
 		zoneCode: "G1_1",

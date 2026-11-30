@@ -214,6 +214,12 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		objectFactory.getSettingsService().saveCampaignRunsFolder(folder),
 	);
 
+	ipcMainHandle("getCharacterName", async () => objectFactory.getSettingsService().getCharacterName());
+
+	ipcMainHandle("saveCharacterName", async (_, characterName) =>
+		objectFactory.getSettingsService().saveCharacterName(characterName),
+	);
+
 	// Handle events from the General Settings overlay
 	ipcMainHandle("getClientPath", async () => {
 		return objectFactory.getSettingsService().getClientTxtPath();

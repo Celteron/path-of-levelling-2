@@ -168,7 +168,7 @@ export class LogWatcherService {
 		fs.closeSync(fileDescriptor);
 		this.previousFileSize = newFileSize;
 
-		const data = parseLogChunk(buffer.toString());
+		const data = parseLogChunk(buffer.toString(), objectFactory.getSettingsService().getCharacterName());
 		log.info("New lines had data", data);
 		return data;
 	}

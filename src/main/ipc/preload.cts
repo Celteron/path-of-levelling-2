@@ -51,6 +51,8 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	saveHotkey: async (request: SaveHotkeyRequest) => ipcRendererInvokePost("saveHotkey", request),
 	postHotkeysPaused: async (paused: boolean) => ipcRendererInvokePost("postHotkeysPaused", paused),
 	saveCampaignRunsFolder: async (folder: string) => ipcRendererInvokePost("saveCampaignRunsFolder", folder),
+	getCharacterName: async () => ipcRendererInvokeGet("getCharacterName"),
+	saveCharacterName: async (characterName: string) => ipcRendererInvokePost("saveCharacterName", characterName),
 
 	getIsClientWatcherActive: async () => ipcRendererInvokeGet("getIsClientWatcherActive"),
 	getClientPath: async () => ipcRendererInvokeGet("getClientPath"),

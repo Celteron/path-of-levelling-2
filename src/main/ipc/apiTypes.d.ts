@@ -24,6 +24,8 @@ type channelReturnTypeMapping = {
 	saveOverlayOpacity: void;
 	getCampaignRunsFolder: string;
 	saveCampaignRunsFolder: string;
+	getCharacterName: string;
+	saveCharacterName: string;
 	getHotkeys: HotkeysDto;
 	saveHotkey: HotkeysDto;
 	postHotkeysPaused: void;
@@ -113,6 +115,7 @@ type channelRequestTypeMapping = {
 	saveFontSize: number;
 	saveOverlayOpacity: number;
 	saveCampaignRunsFolder: string;
+	saveCharacterName: string;
 	saveHotkey: SaveHotkeyRequest;
 	postHotkeysPaused: boolean;
 
