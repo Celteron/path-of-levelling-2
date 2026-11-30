@@ -25,6 +25,13 @@ export function GemSettingsComponent({
 	const confirmDiscard = useConfirmDiscardUnsavedChanges();
 	const hasUnsavedChanges = useUnsavedChanges(allGemSetups, editableGemSetups, onUnsavedChangesChange);
 
+	const loadState = (state: GemSettingsDto) => {
+		setSelectedBuild(state.buildName);
+		setAllBuildNames(state.allBuildNames);
+		setallGemSetups(state.allGemSetups);
+		setEditableGemSetups(state.allGemSetups.map((setup) => ({ ...setup, gemLinks: [...setup.gemLinks] })));
+	};
+
 	// Get initial state for gem dropdown
 	useEffect(() => {
 		window.electron.getGemSettingsState().then((response) => {
@@ -32,15 +39,7 @@ export function GemSettingsComponent({
 				response.buildName = "Default";
 			}
 
-			setSelectedBuild(response.buildName);
-			setAllBuildNames(response.allBuildNames);
-			setallGemSetups(response.allGemSetups);
-			setEditableGemSetups(
-				response.allGemSetups.map((setup: GemSetup) => ({
-					...setup,
-					gemLinks: [...setup.gemLinks],
-				})),
-			);
+			loadState(response);
 		});
 	}, []);
 
@@ -52,18 +51,7 @@ export function GemSettingsComponent({
 			setNewBuildName("");
 		} else {
 			setAddingBuild(false);
-			// Post the change to main process and get back the new build selected
-			window.electron.postBuildSelected(value).then((response) => {
-				setSelectedBuild(response.buildName);
-				setAllBuildNames(response.allBuildNames);
-				setallGemSetups(response.allGemSetups);
-				setEditableGemSetups(
-					response.allGemSetups.map((setup: GemSetup) => ({
-						...setup,
-						gemLinks: [...setup.gemLinks],
-					})),
-				);
-			});
+			window.electron.selectBuild(value).then(window.electron.getGemSettingsState).then(loadState);
 		}
 	};
 
@@ -72,19 +60,14 @@ export function GemSettingsComponent({
 
 	const handleAddBuild = () => {
 		if (parsedNewBuildName === undefined || !canAddBuild) return;
-		window.electron.postAddNewBuild(parsedNewBuildName).then((response) => {
-			setSelectedBuild(response.buildName);
-			setAllBuildNames(response.allBuildNames);
-			setallGemSetups(response.allGemSetups);
-			setEditableGemSetups(
-				response.allGemSetups.map((setup: GemSetup) => ({
-					...setup,
-					gemLinks: [...setup.gemLinks],
-				})),
-			);
-			setAddingBuild(false);
-			setNewBuildName("");
-		});
+		window.electron
+			.addBuild(parsedNewBuildName)
+			.then(window.electron.getGemSettingsState)
+			.then((response) => {
+				loadState(response);
+				setAddingBuild(false);
+				setNewBuildName("");
+			});
 	};
 
 	// Save handler for the banner button
@@ -95,32 +78,12 @@ export function GemSettingsComponent({
 		};
 
 		// Send updated gem setups and reload
-		window.electron.saveGemSetupsForBuild(response).then((response) => {
-			setSelectedBuild(response.buildName);
-			setAllBuildNames(response.allBuildNames);
-			setallGemSetups(response.allGemSetups);
-			setEditableGemSetups(
-				response.allGemSetups.map((setup: GemSetup) => ({
-					...setup,
-					gemLinks: [...setup.gemLinks],
-				})),
-			);
-		});
+		window.electron.saveGemSetupsForBuild(response).then(loadState);
 	};
 
 	const handleDeleteBuild = async () => {
 		if (selectedBuild && (await confirm(`Delete build "${selectedBuild}"? This cannot be undone.`, "Delete"))) {
-			window.electron.postDeleteBuild(selectedBuild).then((response) => {
-				setSelectedBuild(response.buildName);
-				setAllBuildNames(response.allBuildNames);
-				setallGemSetups(response.allGemSetups);
-				setEditableGemSetups(
-					response.allGemSetups.map((setup: GemSetup) => ({
-						...setup,
-						gemLinks: [...setup.gemLinks],
-					})),
-				);
-			});
+			window.electron.deleteBuild(selectedBuild).then(window.electron.getGemSettingsState).then(loadState);
 		}
 	};
 

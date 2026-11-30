@@ -32,9 +32,9 @@ declare global {
 			// Gem Settings
 			getGemSettingsState: () => Promise<GemSettingsDto>;
 			saveGemSetupsForBuild: (saveGemSetupsDto: SaveGemSetupsRequest) => Promise<GemSettingsDto>;
-			postBuildSelected: (buildName: string) => Promise<GemSettingsDto>;
-			postAddNewBuild: (buildName: string) => Promise<GemSettingsDto>;
-			postDeleteBuild: (buildName: string) => Promise<GemSettingsDto>;
+			selectBuild: (buildName: string) => Promise<void>;
+			addBuild: (buildName: string) => Promise<void>;
+			deleteBuild: (buildName: string) => Promise<void>;
 			postImportPob: (input: string) => Promise<PobImportResultDto>;
 
 			// Act Notes Settings
@@ -44,9 +44,6 @@ declare global {
 				copyActNotesFromBuildRequest: CopyActNotesFromBuildRequest,
 			) => Promise<ActNotesSettingsDto>;
 			postResetActNoteForAct: (actName: string) => Promise<ActNote>;
-			postBuildSelectedFromActNotes: (buildName: string) => Promise<ActNotesSettingsDto>;
-			postAddNewBuildFromActNotes: (buildName: string) => Promise<ActNotesSettingsDto>;
-			postDeleteBuildFromActNotes: (buildName: string) => Promise<ActNotesSettingsDto>;
 
 			// Zone Notes Settings
 			getZoneNotesSettingsState: () => Promise<ZoneNotesSettingsDto>;
@@ -55,9 +52,6 @@ declare global {
 				copyZoneNotesFromBuildRequest: CopyZoneNotesFromBuildRequest,
 			) => Promise<ZoneNotesSettingsDto>;
 			postResetZoneNoteForZone: (zoneCode: string) => Promise<ZoneNote>;
-			postBuildSelectedFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
-			postAddNewBuildFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
-			postDeleteBuildFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
 
 			getOverlayPosition: (panel: OverlayPanel) => Promise<OverlayPosition>;
 			saveOverlayPosition: (panel: OverlayPanel, position: OverlayPosition) => void;

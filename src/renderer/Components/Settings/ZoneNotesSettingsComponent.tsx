@@ -9,9 +9,6 @@ const toState = (dto: ZoneNotesSettingsDto) => ({
 
 const zoneNotesApi: NotesSettingsApi<ZoneNote> = {
 	load: () => window.electron.getZoneNotesSettingsState().then(toState),
-	selectBuild: (buildName) => window.electron.postBuildSelectedFromZoneNotes(buildName).then(toState),
-	addBuild: (buildName) => window.electron.postAddNewBuildFromZoneNotes(buildName).then(toState),
-	deleteBuild: (buildName) => window.electron.postDeleteBuildFromZoneNotes(buildName).then(toState),
 	save: (buildName, notes) => window.electron.saveZoneNotesForBuild({ buildName, allZoneNotes: notes }).then(toState),
 	copyFromBuild: (buildName, buildToCopyName) =>
 		window.electron.postCopyZoneNotesFromBuild({ buildName, buildToCopyName }).then(toState),

@@ -329,19 +329,19 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return settingsDto();
 	};
 
-	ipcMainHandle("postBuildSelected", async (_, buildName) => {
+	ipcMainHandle("selectBuild", async (_, buildName) => {
 		activateBuild(buildName);
-		return afterBuildChange(() => gemTracker().getGemSettingsDto());
+		sendBuildState(mainWindow.webContents);
 	});
 
-	ipcMainHandle("postAddNewBuild", async (_, buildName) => {
+	ipcMainHandle("addBuild", async (_, buildName) => {
 		createBuild(buildName);
-		return afterBuildChange(() => gemTracker().getGemSettingsDto());
+		sendBuildState(mainWindow.webContents);
 	});
 
-	ipcMainHandle("postDeleteBuild", async (_, buildName) => {
+	ipcMainHandle("deleteBuild", async (_, buildName) => {
 		removeBuild(buildName);
-		return afterBuildChange(() => gemTracker().getGemSettingsDto());
+		sendBuildState(mainWindow.webContents);
 	});
 
 	// Only parses and returns the setups, the user reviews and saves them in the settings
@@ -371,21 +371,6 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return zoneTracker().getActNotesSettingsDto();
 	});
 
-	ipcMainHandle("postBuildSelectedFromActNotes", async (_, buildName) => {
-		activateBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getActNotesSettingsDto());
-	});
-
-	ipcMainHandle("postAddNewBuildFromActNotes", async (_, buildName) => {
-		createBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getActNotesSettingsDto());
-	});
-
-	ipcMainHandle("postDeleteBuildFromActNotes", async (_, buildName) => {
-		removeBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getActNotesSettingsDto());
-	});
-
 	ipcMainHandle("saveActNotesForBuild", async (_, request) => {
 		useBuild(request.buildName);
 		zoneTracker().saveActNotes(request.buildName, request.allActNotes);
@@ -405,21 +390,6 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 	// --- Handle events from the Zone Notes SETTINGS --- //
 	ipcMainHandle("getZoneNotesSettingsState", async () => {
 		return zoneTracker().getZoneNotesSettingsDto();
-	});
-
-	ipcMainHandle("postBuildSelectedFromZoneNotes", async (_, buildName) => {
-		activateBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getZoneNotesSettingsDto());
-	});
-
-	ipcMainHandle("postAddNewBuildFromZoneNotes", async (_, buildName) => {
-		createBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getZoneNotesSettingsDto());
-	});
-
-	ipcMainHandle("postDeleteBuildFromZoneNotes", async (_, buildName) => {
-		removeBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getZoneNotesSettingsDto());
 	});
 
 	ipcMainHandle("saveZoneNotesForBuild", async (_, request) => {

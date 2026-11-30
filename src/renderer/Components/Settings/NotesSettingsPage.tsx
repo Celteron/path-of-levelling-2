@@ -8,12 +8,9 @@ type EditableNote = { lockNoteOption: LockNoteOption; notes: string };
 
 export type NotesSettingsState<Note> = { buildName: string; allBuildNames: string[]; notes: Note[] };
 
-/** Main process calls behind a notes page; every build change returns the new page state */
+/** Main process calls behind a notes page; every change returns the new page state */
 export type NotesSettingsApi<Note> = {
 	load: () => Promise<NotesSettingsState<Note>>;
-	selectBuild: (buildName: string) => Promise<NotesSettingsState<Note>>;
-	addBuild: (buildName: string) => Promise<NotesSettingsState<Note>>;
-	deleteBuild: (buildName: string) => Promise<NotesSettingsState<Note>>;
 	save: (buildName: string, notes: Note[]) => Promise<NotesSettingsState<Note>>;
 	copyFromBuild: (buildName: string, buildToCopyName: string) => Promise<NotesSettingsState<Note>>;
 	/** Returns the shipped default of one note */
@@ -117,22 +114,25 @@ export function NotesSettingsPage<Note extends EditableNote>({
 			setNewBuildName("");
 		} else {
 			setAddingBuild(false);
-			api.selectBuild(value).then(loadState);
+			window.electron.selectBuild(value).then(api.load).then(loadState);
 		}
 	};
 
 	const handleAddBuild = () => {
 		if (parsedNewBuildName === undefined || !canAddBuild) return;
-		api.addBuild(parsedNewBuildName).then((state) => {
-			loadState(state);
-			setAddingBuild(false);
-			setNewBuildName("");
-		});
+		window.electron
+			.addBuild(parsedNewBuildName)
+			.then(api.load)
+			.then((state) => {
+				loadState(state);
+				setAddingBuild(false);
+				setNewBuildName("");
+			});
 	};
 
 	const handleDeleteBuild = async () => {
 		if (selectedBuild && (await confirm(`Delete build "${selectedBuild}"? This cannot be undone.`, "Delete"))) {
-			api.deleteBuild(selectedBuild).then(loadState);
+			window.electron.deleteBuild(selectedBuild).then(api.load).then(loadState);
 		}
 	};
 
