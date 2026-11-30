@@ -1,6 +1,6 @@
 // Extend the 'Window' interface to include all the methods that we put in preload.cts,
 
-import { ActNote, ZoneNote, OverlayPosition } from "../zodSchemas/schemas.js";
+import { ActNote, ZoneNote, OverlayPanel, OverlayPosition } from "../zodSchemas/schemas.js";
 
 // so that in react land we can write 'window.electron.someMethod' with type safety.
 declare global {
@@ -9,7 +9,6 @@ declare global {
 			// --- SETTINGS --- //
 			subscribeToHotkeys: (callback: (hotkeyEvent: HotkeyEvent) => void) => () => void;
 			getAppVersion: () => Promise<string>;
-			getFontScalingFactor: () => Promise<number>;
 			getFontSize: () => Promise<number>;
 			saveFontSize: (fontSize: number) => Promise<number>;
 			getOverlayOpacity: () => Promise<number>;
@@ -33,9 +32,9 @@ declare global {
 			// Gem Settings
 			getGemSettingsState: () => Promise<GemSettingsDto>;
 			saveGemSetupsForBuild: (saveGemSetupsDto: SaveGemSetupsRequest) => Promise<GemSettingsDto>;
-			postBuildSelected: (buildName: string) => Promise<GemSettingsDto>;
-			postAddNewBuild: (buildName: string) => Promise<GemSettingsDto>;
-			postDeleteBuild: (buildName: string) => Promise<GemSettingsDto>;
+			selectBuild: (buildName: string) => Promise<void>;
+			addBuild: (buildName: string) => Promise<void>;
+			deleteBuild: (buildName: string) => Promise<void>;
 			postImportPob: (input: string) => Promise<PobImportResultDto>;
 
 			// Act Notes Settings
@@ -45,9 +44,6 @@ declare global {
 				copyActNotesFromBuildRequest: CopyActNotesFromBuildRequest,
 			) => Promise<ActNotesSettingsDto>;
 			postResetActNoteForAct: (actName: string) => Promise<ActNote>;
-			postBuildSelectedFromActNotes: (buildName: string) => Promise<ActNotesSettingsDto>;
-			postAddNewBuildFromActNotes: (buildName: string) => Promise<ActNotesSettingsDto>;
-			postDeleteBuildFromActNotes: (buildName: string) => Promise<ActNotesSettingsDto>;
 
 			// Zone Notes Settings
 			getZoneNotesSettingsState: () => Promise<ZoneNotesSettingsDto>;
@@ -56,21 +52,9 @@ declare global {
 				copyZoneNotesFromBuildRequest: CopyZoneNotesFromBuildRequest,
 			) => Promise<ZoneNotesSettingsDto>;
 			postResetZoneNoteForZone: (zoneCode: string) => Promise<ZoneNote>;
-			postBuildSelectedFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
-			postAddNewBuildFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
-			postDeleteBuildFromZoneNotes: (buildName: string) => Promise<ZoneNotesSettingsDto>;
 
-			// Position Settings
-			getSettingsOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveSettingsOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getZoneOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveZoneOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getLayoutImagesOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveLayoutImagesOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getLevelOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveLevelOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
-			getGemOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveGemOverlayPositionSettings: (overlayPosition: OverlayPosition) => void;
+			getOverlayPosition: (panel: OverlayPanel) => Promise<OverlayPosition>;
+			saveOverlayPosition: (panel: OverlayPanel, position: OverlayPosition) => void;
 
 			/// --- TRACKERS --- //
 			// Zone Tracker
@@ -105,8 +89,6 @@ declare global {
 			postGuideStep: (delta: 1 | -1) => Promise<GuideDataDto>;
 			postGuideReset: () => Promise<GuideDataDto>;
 			saveGuidePrefs: (prefs: GuidePrefsRequest) => Promise<GuideDataDto>;
-			getGuideOverlayPositionSettings: () => Promise<OverlayPosition>;
-			saveGuideOverlayPositionSettings: (guideSettings: OverlayPosition) => void;
 			getLevelState: () => Promise<LevelDataDto>;
 
 			// Gem Tracker

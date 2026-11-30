@@ -1,26 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { RndDragCallback, RndResizeCallback } from "react-rnd";
-import { OverlayPosition } from "../../main/zodSchemas/schemas";
+import { OverlayPanel, OverlayPosition } from "../../main/zodSchemas/schemas";
 
 /**
  * Position and size of an overlay window: loaded once on mount, saved after every drag or resize.
  * Returns the position plus the handlers to pass to react-rnd.
  */
-export function useOverlayPosition(
-	loadPosition: () => Promise<OverlayPosition>,
-	savePosition: (position: OverlayPosition) => void,
-) {
+export function useOverlayPosition(panel: OverlayPanel) {
 	const [position, setPosition] = useState<OverlayPosition>({ x: 0, y: 0, height: "200px", width: "400px" });
-	// Loaded once per mount, independent of the identity of the function passed in
-	const loadPositionOnMount = useRef(loadPosition);
-
 	useEffect(() => {
-		loadPositionOnMount.current().then(setPosition);
-	}, []);
+		window.electron.getOverlayPosition(panel).then(setPosition);
+	}, [panel]);
 
 	const save = (newPosition: OverlayPosition) => {
 		setPosition(newPosition);
-		savePosition(newPosition);
+		window.electron.saveOverlayPosition(panel, newPosition);
 	};
 	const onDragStop: RndDragCallback = (_, d) => save({ ...position, x: d.x, y: d.y });
 	const onResizeStop: RndResizeCallback = (_, __, ref, ___, newPosition) =>

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, globalShortcut, shell, Menu, screen, Tray, nativeImage, net } from "electron";
+import { app, BrowserWindow, globalShortcut, shell, Menu, Tray, nativeImage, net } from "electron";
 import log from "electron-log";
 import { OVERLAY_WINDOW_OPTS, OverlayController } from "electron-overlay-window";
 import electronUpdater, { type AppUpdater } from "electron-updater";
@@ -169,11 +169,6 @@ function pauseTimerWhileAway(mainWindow: BrowserWindow) {
 }
 
 function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatcherService) {
-	ipcMainHandle("getFontScalingFactor", async () => {
-		const { height } = screen.getPrimaryDisplay().workAreaSize;
-		return height / 1080; // return a scaling factor to scale up text with resolution
-	});
-
 	ipcMainHandle("getAppVersion", async () => app.getVersion());
 
 	ipcMainHandle("getFontSize", async () => {
@@ -334,19 +329,19 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return settingsDto();
 	};
 
-	ipcMainHandle("postBuildSelected", async (_, buildName) => {
+	ipcMainHandle("selectBuild", async (_, buildName) => {
 		activateBuild(buildName);
-		return afterBuildChange(() => gemTracker().getGemSettingsDto());
+		sendBuildState(mainWindow.webContents);
 	});
 
-	ipcMainHandle("postAddNewBuild", async (_, buildName) => {
+	ipcMainHandle("addBuild", async (_, buildName) => {
 		createBuild(buildName);
-		return afterBuildChange(() => gemTracker().getGemSettingsDto());
+		sendBuildState(mainWindow.webContents);
 	});
 
-	ipcMainHandle("postDeleteBuild", async (_, buildName) => {
+	ipcMainHandle("deleteBuild", async (_, buildName) => {
 		removeBuild(buildName);
-		return afterBuildChange(() => gemTracker().getGemSettingsDto());
+		sendBuildState(mainWindow.webContents);
 	});
 
 	// Only parses and returns the setups, the user reviews and saves them in the settings
@@ -376,21 +371,6 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return zoneTracker().getActNotesSettingsDto();
 	});
 
-	ipcMainHandle("postBuildSelectedFromActNotes", async (_, buildName) => {
-		activateBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getActNotesSettingsDto());
-	});
-
-	ipcMainHandle("postAddNewBuildFromActNotes", async (_, buildName) => {
-		createBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getActNotesSettingsDto());
-	});
-
-	ipcMainHandle("postDeleteBuildFromActNotes", async (_, buildName) => {
-		removeBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getActNotesSettingsDto());
-	});
-
 	ipcMainHandle("saveActNotesForBuild", async (_, request) => {
 		useBuild(request.buildName);
 		zoneTracker().saveActNotes(request.buildName, request.allActNotes);
@@ -412,21 +392,6 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return zoneTracker().getZoneNotesSettingsDto();
 	});
 
-	ipcMainHandle("postBuildSelectedFromZoneNotes", async (_, buildName) => {
-		activateBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getZoneNotesSettingsDto());
-	});
-
-	ipcMainHandle("postAddNewBuildFromZoneNotes", async (_, buildName) => {
-		createBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getZoneNotesSettingsDto());
-	});
-
-	ipcMainHandle("postDeleteBuildFromZoneNotes", async (_, buildName) => {
-		removeBuild(buildName);
-		return afterBuildChange(() => zoneTracker().getZoneNotesSettingsDto());
-	});
-
 	ipcMainHandle("saveZoneNotesForBuild", async (_, request) => {
 		useBuild(request.buildName);
 		zoneTracker().saveZoneNotes(request.buildName, request.allZoneNotes);
@@ -443,54 +408,13 @@ function createIPCEventListeners(mainWindow: BrowserWindow, logWatcher: LogWatch
 		return zoneTracker().resetZoneNoteForZone(zoneCode);
 	});
 
-	// Handle UI window position events
-	ipcMainHandle("getSettingsOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getSettingsOverlayPositionSettings();
-	});
+	ipcMainHandle("getOverlayPosition", async (_, panel) =>
+		objectFactory.getSettingsService().getOverlayPosition(panel),
+	);
 
-	ipcMainHandle("saveSettingsOverlayPositionSettings", async (event, settingsOverlaySettings) => {
-		objectFactory.getSettingsService().saveSettingsOverlayPositionSettings(settingsOverlaySettings);
-	});
-
-	ipcMainHandle("getZoneOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getZoneOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveZoneOverlayPositionSettings", async (_, zoneSettings) => {
-		objectFactory.getSettingsService().saveZoneOverlayPositionSettings(zoneSettings);
-	});
-
-	ipcMainHandle("getLayoutImagesOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getLayoutImagesOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveLayoutImagesOverlayPositionSettings", async (event, layoutImageSettings) => {
-		objectFactory.getSettingsService().saveLayoutImagesOverlayPositionSettings(layoutImageSettings);
-	});
-
-	ipcMainHandle("getLevelOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getLevelOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveLevelOverlayPositionSettings", async (_, levelSettings) => {
-		objectFactory.getSettingsService().saveLevelOverlayPositionSettings(levelSettings);
-	});
-
-	ipcMainHandle("getGemOverlayPositionSettings", async () => {
-		return objectFactory.getSettingsService().getGemOverlayPositionSettings();
-	});
-
-	ipcMainHandle("saveGemOverlayPositionSettings", async (_, gemSettings) => {
-		objectFactory.getSettingsService().saveGemOverlayPositionSettings(gemSettings);
-	});
-
-	ipcMainHandle("getGuideOverlayPositionSettings", async () => {
-		return objectFactory.getGuideTracker().getOverlayPosition();
-	});
-
-	ipcMainHandle("saveGuideOverlayPositionSettings", async (_, guideSettings) => {
-		objectFactory.getGuideTracker().saveOverlayPosition(guideSettings);
-	});
+	ipcMainHandle("saveOverlayPosition", async (_, request) =>
+		objectFactory.getSettingsService().saveOverlayPosition(request),
+	);
 }
 
 let failedHotkeys: HotkeyAction[] = [];

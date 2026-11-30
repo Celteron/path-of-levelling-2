@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { GemSetup } from "../../../main/zodSchemas/schemas";
-import { BUILD_NAME_MAX_LENGTH, parseBuildName } from "../../../main/buildName";
+import { BuildPicker } from "./BuildPicker";
 import { useConfirmDiscardUnsavedChanges, useUnsavedChanges } from "./unsavedChanges";
-import { useConfirm } from "../useConfirm";
 
 export function GemSettingsComponent({
 	onUnsavedChangesChange,
@@ -11,8 +10,6 @@ export function GemSettingsComponent({
 }) {
 	const [selectedBuild, setSelectedBuild] = useState("");
 	const [allBuildNames, setAllBuildNames] = useState<string[]>([]);
-	const [addingBuild, setAddingBuild] = useState(false);
-	const [newBuildName, setNewBuildName] = useState("");
 
 	const [allGemSetups, setallGemSetups] = useState<GemSetup[]>([]);
 	const [editableGemSetups, setEditableGemSetups] = useState<GemSetup[]>([]);
@@ -21,9 +18,15 @@ export function GemSettingsComponent({
 	// The result replaces the editor of the selected build, so the build must not change meanwhile
 	const [importingPob, setImportingPob] = useState(false);
 	// allGemSetups is the last state loaded from/saved to main
-	const confirm = useConfirm();
 	const confirmDiscard = useConfirmDiscardUnsavedChanges();
 	const hasUnsavedChanges = useUnsavedChanges(allGemSetups, editableGemSetups, onUnsavedChangesChange);
+
+	const loadState = (state: GemSettingsDto) => {
+		setSelectedBuild(state.buildName);
+		setAllBuildNames(state.allBuildNames);
+		setallGemSetups(state.allGemSetups);
+		setEditableGemSetups(state.allGemSetups.map((setup) => ({ ...setup, gemLinks: [...setup.gemLinks] })));
+	};
 
 	// Get initial state for gem dropdown
 	useEffect(() => {
@@ -32,60 +35,9 @@ export function GemSettingsComponent({
 				response.buildName = "Default";
 			}
 
-			setSelectedBuild(response.buildName);
-			setAllBuildNames(response.allBuildNames);
-			setallGemSetups(response.allGemSetups);
-			setEditableGemSetups(
-				response.allGemSetups.map((setup: GemSetup) => ({
-					...setup,
-					gemLinks: [...setup.gemLinks],
-				})),
-			);
+			loadState(response);
 		});
 	}, []);
-
-	const handleBuildDropdownSelection = async (event: React.ChangeEvent<HTMLSelectElement>) => {
-		const value = event.target.value;
-		if (!(await confirmDiscard(hasUnsavedChanges))) return;
-		if (value === "__add__") {
-			setAddingBuild(true);
-			setNewBuildName("");
-		} else {
-			setAddingBuild(false);
-			// Post the change to main process and get back the new build selected
-			window.electron.postBuildSelected(value).then((response) => {
-				setSelectedBuild(response.buildName);
-				setAllBuildNames(response.allBuildNames);
-				setallGemSetups(response.allGemSetups);
-				setEditableGemSetups(
-					response.allGemSetups.map((setup: GemSetup) => ({
-						...setup,
-						gemLinks: [...setup.gemLinks],
-					})),
-				);
-			});
-		}
-	};
-
-	const parsedNewBuildName = parseBuildName(newBuildName);
-	const canAddBuild = parsedNewBuildName !== undefined && !allBuildNames.includes(parsedNewBuildName);
-
-	const handleAddBuild = () => {
-		if (parsedNewBuildName === undefined || !canAddBuild) return;
-		window.electron.postAddNewBuild(parsedNewBuildName).then((response) => {
-			setSelectedBuild(response.buildName);
-			setAllBuildNames(response.allBuildNames);
-			setallGemSetups(response.allGemSetups);
-			setEditableGemSetups(
-				response.allGemSetups.map((setup: GemSetup) => ({
-					...setup,
-					gemLinks: [...setup.gemLinks],
-				})),
-			);
-			setAddingBuild(false);
-			setNewBuildName("");
-		});
-	};
 
 	// Save handler for the banner button
 	const handleSaveBuild = () => {
@@ -95,33 +47,7 @@ export function GemSettingsComponent({
 		};
 
 		// Send updated gem setups and reload
-		window.electron.saveGemSetupsForBuild(response).then((response) => {
-			setSelectedBuild(response.buildName);
-			setAllBuildNames(response.allBuildNames);
-			setallGemSetups(response.allGemSetups);
-			setEditableGemSetups(
-				response.allGemSetups.map((setup: GemSetup) => ({
-					...setup,
-					gemLinks: [...setup.gemLinks],
-				})),
-			);
-		});
-	};
-
-	const handleDeleteBuild = async () => {
-		if (selectedBuild && (await confirm(`Delete build "${selectedBuild}"? This cannot be undone.`, "Delete"))) {
-			window.electron.postDeleteBuild(selectedBuild).then((response) => {
-				setSelectedBuild(response.buildName);
-				setAllBuildNames(response.allBuildNames);
-				setallGemSetups(response.allGemSetups);
-				setEditableGemSetups(
-					response.allGemSetups.map((setup: GemSetup) => ({
-						...setup,
-						gemLinks: [...setup.gemLinks],
-					})),
-				);
-			});
-		}
+		window.electron.saveGemSetupsForBuild(response).then(loadState);
 	};
 
 	// Handle edits to level
@@ -165,57 +91,13 @@ export function GemSettingsComponent({
 	return (
 		<div className="GemSettingsComponent">
 			<h3>Gems Settings</h3>
-			<div className="GemSettingsBuildRow">
-				<label htmlFor="build-select">Select Build:</label>
-				<select
-					id="build-select"
-					value={addingBuild ? "__add__" : selectedBuild}
-					onChange={handleBuildDropdownSelection}
-					disabled={importingPob}
-					className="GemSettingsBuildSelect"
-				>
-					{allBuildNames.map((buildName) => (
-						<option key={buildName} value={buildName}>
-							{buildName}
-						</option>
-					))}
-					<option value="__add__">Add build...</option>
-				</select>
-				{/* Default is the fallback of every other build and cannot be deleted */}
-				{!addingBuild && selectedBuild !== "Default" && (
-					<button
-						className="GemSettingsDeleteBuildButton"
-						onClick={handleDeleteBuild}
-						disabled={importingPob}
-						title="Delete current build"
-					>
-						Delete Build
-					</button>
-				)}
-			</div>
-			{addingBuild && (
-				<form
-					className="GemSettingsAddBuildContainer"
-					onSubmit={(e) => {
-						e.preventDefault();
-						handleAddBuild();
-					}}
-				>
-					<input
-						type="text"
-						aria-label="New build name"
-						value={newBuildName}
-						onChange={(e) => setNewBuildName(e.target.value)}
-						placeholder="Enter new build name"
-						maxLength={BUILD_NAME_MAX_LENGTH}
-						className="GemSettingsAddBuildInput"
-					/>
-					<button className="GemSettingsAddBuildButton" disabled={!canAddBuild}>
-						Create
-					</button>
-				</form>
-			)}
-			{!addingBuild && (
+			<BuildPicker
+				selectedBuild={selectedBuild}
+				allBuildNames={allBuildNames}
+				disabled={importingPob}
+				confirmLeave={() => confirmDiscard(hasUnsavedChanges)}
+				reload={() => window.electron.getGemSettingsState().then(loadState)}
+			>
 				<div className="GemSettingsBuildRow">
 					<input
 						type="text"
@@ -229,7 +111,7 @@ export function GemSettingsComponent({
 						{importingPob ? "Importing…" : "Import from PoB"}
 					</button>
 				</div>
-			)}
+			</BuildPicker>
 			{pobImportError && (
 				<div role="alert" className="GemSettingsPobImportError">
 					{pobImportError}

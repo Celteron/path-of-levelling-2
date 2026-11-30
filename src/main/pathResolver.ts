@@ -46,10 +46,6 @@ export function getZoneLayoutImagesAbsolutePath() {
 	return path.join(app.getAppPath(), isDev() ? "assets/Layout Images" : "dist-react/Layout Images", getProfile().Id);
 }
 
-export function getBuildPath(profileId: ProfileId, buildName: string) {
-	return path.join(getProfilePath(profileId), "/builds/", buildName);
-}
-
 export function getBuildsRootPath(profileId: ProfileId) {
 	return path.join(getProfilePath(profileId), "/builds");
 }

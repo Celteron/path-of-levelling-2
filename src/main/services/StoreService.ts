@@ -85,16 +85,6 @@ export class StoreService {
 		this.globalSettingsStore.set(key, value);
 	}
 
-	getAllGameSettings(): GameSettings {
-		if (!this.gameSettingsStore) throw new Error("Profile not initialized");
-		return this.gameSettingsStore.store;
-	}
-
-	setAllGameSettings(settings: GameSettings): void {
-		if (!this.gameSettingsStore) throw new Error("Profile not initialized");
-		this.gameSettingsStore.store = settings;
-	}
-
 	getGameSetting<K extends NestedKeys<GameSettings>>(key: K): DeepValue<GameSettings, K> {
 		if (!this.gameSettingsStore) throw new Error("Profile not initialized");
 		return this.gameSettingsStore.get(key) as DeepValue<GameSettings, K>;

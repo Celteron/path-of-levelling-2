@@ -49,10 +49,7 @@ export function SettingsComponent({
 	const [isHovered, setIsHovered] = useState(false);
 	const [moveMode, setMoveMode] = useState(false);
 
-	const { position, onDragStop, onResizeStop } = useOverlayPosition(
-		window.electron.getSettingsOverlayPositionSettings,
-		window.electron.saveSettingsOverlayPositionSettings,
-	);
+	const { position, onDragStop, onResizeStop } = useOverlayPosition("settings");
 
 	return (
 		<Rnd

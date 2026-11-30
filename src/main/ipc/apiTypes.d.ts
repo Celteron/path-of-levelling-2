@@ -4,20 +4,10 @@
 /** Mapping from channel name to return type sent from Main->Renderer */
 type channelReturnTypeMapping = {
 	// --- SETTINGS --- //
-	// Position Settings
-	getSettingsOverlayPositionSettings: OverlayPosition;
-	saveSettingsOverlayPositionSettings: void;
-	getZoneOverlayPositionSettings: OverlayPosition;
-	saveZoneOverlayPositionSettings: void;
-	getLayoutImagesOverlayPositionSettings: OverlayPosition;
-	saveLayoutImagesOverlayPositionSettings: void;
-	getLevelOverlayPositionSettings: OverlayPosition;
-	saveLevelOverlayPositionSettings: void;
-	getGemOverlayPositionSettings: OverlayPosition;
-	saveGemOverlayPositionSettings: void;
+	getOverlayPosition: OverlayPosition;
+	saveOverlayPosition: void;
 
 	getAppVersion: string;
-	getFontScalingFactor: number;
 	getFontSize: number;
 	saveFontSize: number;
 	getOverlayOpacity: number;
@@ -39,9 +29,9 @@ type channelReturnTypeMapping = {
 
 	// Gem Settings
 	getGemSettingsState: GemSettingsDto;
-	postBuildSelected: GemSettingsDto;
-	postAddNewBuild: GemSettingsDto;
-	postDeleteBuild: GemSettingsDto;
+	selectBuild: void;
+	addBuild: void;
+	deleteBuild: void;
 	saveGemSetupsForBuild: GemSettingsDto;
 	postImportPob: PobImportResultDto;
 
@@ -50,18 +40,12 @@ type channelReturnTypeMapping = {
 	saveActNotesForBuild: ActNotesSettingsDto;
 	postCopyActNotesFromBuild: ActNotesSettingsDto;
 	postResetActNoteForAct: ActNote; // Send back the default Act Note, DON'T reset the whole screen
-	postBuildSelectedFromActNotes: ActNotesSettingsDto;
-	postAddNewBuildFromActNotes: ActNotesSettingsDto;
-	postDeleteBuildFromActNotes: ActNotesSettingsDto;
 
 	// Zone Notes Settings
 	getZoneNotesSettingsState: ZoneNotesSettingsDto;
 	saveZoneNotesForBuild: ZoneNotesSettingsDto;
 	postCopyZoneNotesFromBuild: ZoneNotesSettingsDto;
 	postResetZoneNoteForZone: ZoneNote; // Send back the default Zone Note, DON'T reset the whole screen
-	postBuildSelectedFromZoneNotes: ZoneNotesSettingsDto;
-	postAddNewBuildFromZoneNotes: ZoneNotesSettingsDto;
-	postDeleteBuildFromZoneNotes: ZoneNotesSettingsDto;
 
 	// --- TRACKERS --- //
 	// Zone Tracker
@@ -93,8 +77,6 @@ type channelReturnTypeMapping = {
 	postGuideStep: GuideDataDto;
 	postGuideReset: GuideDataDto;
 	saveGuidePrefs: GuideDataDto;
-	getGuideOverlayPositionSettings: OverlayPosition;
-	saveGuideOverlayPositionSettings: void;
 	getLevelState: LevelDataDto;
 
 	// Gem Tracker
@@ -106,12 +88,8 @@ type channelReturnTypeMapping = {
 /** Mapping from channel name to request type sent from Renderer->Main */
 type channelRequestTypeMapping = {
 	// --- SETTINGS --- //
-	// Position Settings
-	saveSettingsOverlayPositionSettings: OverlayPosition;
-	saveZoneOverlayPositionSettings: OverlayPosition;
-	saveLayoutImagesOverlayPositionSettings: OverlayPosition;
-	saveLevelOverlayPositionSettings: OverlayPosition;
-	saveGemOverlayPositionSettings: OverlayPosition;
+	getOverlayPosition: import("../zodSchemas/schemas.js").OverlayPanel;
+	saveOverlayPosition: { panel: import("../zodSchemas/schemas.js").OverlayPanel; position: OverlayPosition };
 
 	saveFontSize: number;
 	saveOverlayOpacity: number;
@@ -122,25 +100,19 @@ type channelRequestTypeMapping = {
 
 	saveClientPath: string;
 
-	postBuildSelected: string;
-	postAddNewBuild: string;
-	postDeleteBuild: string;
+	selectBuild: string;
+	addBuild: string;
+	deleteBuild: string;
 	saveGemSetupsForBuild: SaveGemSetupsRequest;
 	postImportPob: string; // PoB export code or pobb.in/pastebin link
 
-	postBuildSelectedFromActNotes: string;
 	saveActNotesForBuild: SaveActNotesRequest;
 	postCopyActNotesFromBuild: CopyActNotesFromBuildRequest;
 	postResetActNoteForAct: string;
-	postAddNewBuildFromActNotes: string;
-	postDeleteBuildFromActNotes: string;
 
-	postBuildSelectedFromZoneNotes: string;
 	saveZoneNotesForBuild: SaveZoneNotesRequest;
 	postCopyZoneNotesFromBuild: CopyZoneNotesFromBuildRequest;
 	postResetZoneNoteForZone: string;
-	postAddNewBuildFromZoneNotes: string;
-	postDeleteBuildFromZoneNotes: string;
 
 	// --- TRACKERS --- //
 	// Zone Tracker
@@ -154,7 +126,6 @@ type channelRequestTypeMapping = {
 	// Leveling Guide
 	postGuideStep: 1 | -1;
 	saveGuidePrefs: GuidePrefsRequest;
-	saveGuideOverlayPositionSettings: OverlayPosition;
 };
 
 // --- Settings --- //

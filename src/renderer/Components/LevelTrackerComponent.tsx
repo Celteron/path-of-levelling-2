@@ -36,8 +36,7 @@ export function LevelTrackerComponent() {
 	return (
 		<TrackerPanel
 			label="Level"
-			loadPosition={window.electron.getLevelOverlayPositionSettings}
-			savePosition={window.electron.saveLevelOverlayPositionSettings}
+			panel="level"
 			// Fits its content: the timer and its act list come and go
 			collapsed
 			toolbar={

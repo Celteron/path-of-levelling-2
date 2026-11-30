@@ -1,7 +1,13 @@
 import { app, BrowserWindow } from "electron";
 import path from "path";
 import { LogWatcherService } from "./LogWatcherService.js";
-import { OverlayPosition, readOverlayOpacity } from "../zodSchemas/schemas.js";
+import {
+	OverlayPanel,
+	OverlayPanelZodSchema,
+	OverlayPosition,
+	readOverlayOpacity,
+	SaveOverlayPositionZodSchema,
+} from "../zodSchemas/schemas.js";
 import { objectFactory } from "../objectFactory.js";
 import { isValidFontSize } from "../fontSize.js";
 import {
@@ -14,6 +20,15 @@ import {
 	Hotkeys,
 	isValidAccelerator,
 } from "../hotkeys.js";
+
+const POSITION_SETTING = {
+	settings: "uiSettings.settingsOverlayPosition",
+	zoneNotes: "uiSettings.zoneTrackerPosition",
+	layoutImages: "uiSettings.layoutImagesTrackerPosition",
+	level: "uiSettings.levelTrackerPosition",
+	gem: "uiSettings.gemTrackerPosition",
+	guide: "levelingGuide.overlayPosition",
+} as const;
 
 export class SettingsService {
 	constructor() {}
@@ -108,43 +123,13 @@ export class SettingsService {
 		objectFactory.getStoreService().setGameSetting("buildName", buildName);
 	}
 
-	getSettingsOverlayPositionSettings(): OverlayPosition {
-		return objectFactory.getStoreService().getGameSetting("uiSettings").settingsOverlayPosition;
+	getOverlayPosition(panel: OverlayPanel): OverlayPosition {
+		return objectFactory.getStoreService().getGameSetting(POSITION_SETTING[OverlayPanelZodSchema.parse(panel)]);
 	}
 
-	saveSettingsOverlayPositionSettings(newSettings: OverlayPosition) {
-		objectFactory.getStoreService().setGameSetting("uiSettings.settingsOverlayPosition", newSettings);
-	}
-
-	getZoneOverlayPositionSettings(): OverlayPosition {
-		return objectFactory.getStoreService().getGameSetting("uiSettings.zoneTrackerPosition");
-	}
-
-	saveZoneOverlayPositionSettings(newSettings: OverlayPosition) {
-		objectFactory.getStoreService().setGameSetting("uiSettings.zoneTrackerPosition", newSettings);
-	}
-
-	getLayoutImagesOverlayPositionSettings(): OverlayPosition {
-		return objectFactory.getStoreService().getGameSetting("uiSettings.layoutImagesTrackerPosition");
-	}
-
-	saveLayoutImagesOverlayPositionSettings(newSettings: OverlayPosition) {
-		objectFactory.getStoreService().setGameSetting("uiSettings.layoutImagesTrackerPosition", newSettings);
-	}
-
-	getLevelOverlayPositionSettings(): OverlayPosition {
-		return objectFactory.getStoreService().getGameSetting("uiSettings.levelTrackerPosition");
-	}
-
-	saveLevelOverlayPositionSettings(newSettings: OverlayPosition) {
-		objectFactory.getStoreService().setGameSetting("uiSettings.levelTrackerPosition", newSettings);
-	}
-
-	getGemOverlayPositionSettings(): OverlayPosition {
-		return objectFactory.getStoreService().getGameSetting("uiSettings.gemTrackerPosition");
-	}
-
-	saveGemOverlayPositionSettings(newSettings: OverlayPosition) {
-		objectFactory.getStoreService().setGameSetting("uiSettings.gemTrackerPosition", newSettings);
+	saveOverlayPosition(request: unknown) {
+		const parsed = SaveOverlayPositionZodSchema.safeParse(request);
+		if (!parsed.success) return;
+		objectFactory.getStoreService().setGameSetting(POSITION_SETTING[parsed.data.panel], parsed.data.position);
 	}
 }

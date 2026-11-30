@@ -24,6 +24,8 @@ import {
 import { objectFactory } from "../objectFactory.js";
 import { migrateBuildsV1ToV2 } from "./buildMigrations.js";
 
+const DEFAULT_GAME_SETTINGS = { poe1: DefaultPoE1GameSettings, poe2: DefaultPoE2GameSettings };
+
 // Used on startup to migrate any old configuration files to new schemas
 export class MigrationService {
 	constructor() {
@@ -38,10 +40,10 @@ export class MigrationService {
 	// to new configuration schemas, and fills in missing fields.
 	async MigrateOnStartup() {
 		this.MigrateGlobalSettings();
-		this.MigratePoE1GameSettings();
-		this.MigratePoE2GameSettings();
-		this.RepairClientTxtPath("poe1");
-		this.RepairClientTxtPath("poe2");
+		for (const profileId of ProfileId.options) {
+			this.MigrateGameSettings(profileId);
+			this.RepairClientTxtPath(profileId);
+		}
 		this.MigrateBuilds();
 	}
 
@@ -85,77 +87,38 @@ export class MigrationService {
 		objectFactory.getStoreService().setAllGlobalSettings(repaired);
 	}
 
-	private MigratePoE1GameSettings() {
-		// Only have version 1 right now so no migration required yet
-
-		// --- Fill missing settings with defaults from zod schema --- //
-		const poe1GameSettings = objectFactory.getStoreService().getAllGameSettingsForProfileId("poe1");
-
+	private MigrateGameSettings(profileId: ProfileId) {
+		const storeService = objectFactory.getStoreService();
 		const repaired = fillWithDefaults(
 			GameSettingsZodSchema,
-			{ ...DefaultPoE1GameSettings.parse({}), clientTxtPath: guessClientTxtPathForProfileId("poe1") },
-			poe1GameSettings,
+			{ ...DEFAULT_GAME_SETTINGS[profileId].parse({}), clientTxtPath: guessClientTxtPathForProfileId(profileId) },
+			storeService.getAllGameSettingsForProfileId(profileId),
 		);
-		if (!repaired) return; // No changes required
+		if (!repaired) return;
 
-		log.warn("Filling missing PoE1 Game Settings with defaults, resetting broken ones");
-		objectFactory.getStoreService().setAllGameSettingsForProfileId("poe1", repaired);
-	}
-
-	private MigratePoE2GameSettings() {
-		// Only have version 1 right now so no migration required yet
-
-		// --- Fill missing settings with defaults from zod schema --- //
-		const poe2GameSettings = objectFactory.getStoreService().getAllGameSettingsForProfileId("poe2");
-
-		const repaired = fillWithDefaults(
-			GameSettingsZodSchema,
-			{ ...DefaultPoE2GameSettings.parse({}), clientTxtPath: guessClientTxtPathForProfileId("poe2") },
-			poe2GameSettings,
-		);
-		if (!repaired) return; // No changes required
-
-		log.warn("Filling missing PoE2 Game Settings with defaults, resetting broken ones");
-		objectFactory.getStoreService().setAllGameSettingsForProfileId("poe2", repaired);
+		log.warn(`Filling missing ${profileId} game settings with defaults, resetting broken ones`);
+		storeService.setAllGameSettingsForProfileId(profileId, repaired);
 	}
 
 	private MigrateBuilds() {
 		this.MigrateBuildStoresUnversionedToV1();
 		this.MigrateBuildStoresV1ToV2();
 
-		// Fill missing default builds - PoE1
-		const poe1BuildsDir = getBuildsRootPath("poe1");
-		const poe1BuildFolders = fs
-			.readdirSync(poe1BuildsDir, { withFileTypes: true })
-			.filter((dirent) => dirent.isDirectory() && dirent.name !== "template")
-			.map((dirent) => dirent.name);
+		for (const profileId of ProfileId.options) {
+			const buildsDir = getBuildsRootPath(profileId);
+			const buildFolders = fs
+				.readdirSync(buildsDir, { withFileTypes: true })
+				.filter((dirent) => dirent.isDirectory() && dirent.name !== "template")
+				.map((dirent) => dirent.name);
 
-		for (const folder of poe1BuildFolders) {
-			const buildPath = path.join(poe1BuildsDir, folder, "build.json");
-			if (!fs.existsSync(buildPath)) continue;
+			for (const folder of buildFolders) {
+				const buildPath = path.join(buildsDir, folder, "build.json");
+				if (!fs.existsSync(buildPath)) continue;
 
-			const buildData = JSON.parse(fs.readFileSync(buildPath, "utf-8")) as Build;
-			const buildName = buildData.buildName;
-			if (!objectFactory.getStoreService().getBuildForProfileId("poe1", buildName)) {
-				objectFactory.getStoreService().setBuildForProfileId("poe1", buildName, buildData);
-			}
-		}
-
-		// Fill missing default builds - PoE2
-		const poe2BuildsDir = getBuildsRootPath("poe2");
-		const poe2BuildFolders = fs
-			.readdirSync(poe2BuildsDir, { withFileTypes: true })
-			.filter((dirent) => dirent.isDirectory() && dirent.name !== "template")
-			.map((dirent) => dirent.name);
-
-		for (const folder of poe2BuildFolders) {
-			const buildPath = path.join(poe2BuildsDir, folder, "build.json");
-			if (!fs.existsSync(buildPath)) continue;
-
-			const buildData = JSON.parse(fs.readFileSync(buildPath, "utf-8")) as Build;
-			const buildName = buildData.buildName;
-			if (!objectFactory.getStoreService().getBuildForProfileId("poe2", buildName)) {
-				objectFactory.getStoreService().setBuildForProfileId("poe2", buildName, buildData);
+				const buildData = JSON.parse(fs.readFileSync(buildPath, "utf-8")) as Build;
+				if (!objectFactory.getStoreService().getBuildForProfileId(profileId, buildData.buildName)) {
+					objectFactory.getStoreService().setBuildForProfileId(profileId, buildData.buildName, buildData);
+				}
 			}
 		}
 	}

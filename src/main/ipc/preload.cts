@@ -58,28 +58,9 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	getClientPath: async () => ipcRendererInvokeGet("getClientPath"),
 	saveClientPath: async (clientTxtPath: string) => ipcRendererInvokePost("saveClientPath", clientTxtPath),
 
-	// Position Settings
+	getOverlayPosition: async (panel) => ipcRendererInvokePost("getOverlayPosition", panel),
+	saveOverlayPosition: async (panel, position) => ipcRendererInvokePost("saveOverlayPosition", { panel, position }),
 	getAppVersion: async () => ipcRendererInvokeGet("getAppVersion"),
-	getFontScalingFactor: async () => ipcRendererInvokeGet("getFontScalingFactor"),
-	getSettingsOverlayPositionSettings: async () => ipcRendererInvokeGet("getSettingsOverlayPositionSettings"),
-	saveSettingsOverlayPositionSettings: async (settingsOverlaySettings) =>
-		ipcRendererInvokePost("saveSettingsOverlayPositionSettings", settingsOverlaySettings),
-
-	getZoneOverlayPositionSettings: async () => ipcRendererInvokeGet("getZoneOverlayPositionSettings"),
-	saveZoneOverlayPositionSettings: async (zoneSettings) =>
-		ipcRendererInvokePost("saveZoneOverlayPositionSettings", zoneSettings),
-
-	getLayoutImagesOverlayPositionSettings: async () => ipcRendererInvokeGet("getLayoutImagesOverlayPositionSettings"),
-	saveLayoutImagesOverlayPositionSettings: async (layoutImagesSettings) =>
-		ipcRendererInvokePost("saveLayoutImagesOverlayPositionSettings", layoutImagesSettings),
-
-	getLevelOverlayPositionSettings: async () => ipcRendererInvokeGet("getLevelOverlayPositionSettings"),
-	saveLevelOverlayPositionSettings: async (levelSettings) =>
-		ipcRendererInvokePost("saveLevelOverlayPositionSettings", levelSettings),
-
-	getGemOverlayPositionSettings: async () => ipcRendererInvokeGet("getGemOverlayPositionSettings"),
-	saveGemOverlayPositionSettings: async (gemSettings) =>
-		ipcRendererInvokePost("saveGemOverlayPositionSettings", gemSettings),
 
 	// Methods for the zone tracker
 	subscribeToZoneNotesUpdates: (callback) => {
@@ -116,9 +97,6 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	postGuideStep: async (delta: 1 | -1) => ipcRendererInvokePost("postGuideStep", delta),
 	postGuideReset: async () => ipcRendererInvokeGet("postGuideReset"),
 	saveGuidePrefs: async (prefs: GuidePrefsRequest) => ipcRendererInvokePost("saveGuidePrefs", prefs),
-	getGuideOverlayPositionSettings: async () => ipcRendererInvokeGet("getGuideOverlayPositionSettings"),
-	saveGuideOverlayPositionSettings: async (guideSettings) =>
-		ipcRendererInvokePost("saveGuideOverlayPositionSettings", guideSettings),
 
 	// Methods for the level tracker
 	subscribeToLevelUpdates: (callback) => {
@@ -139,10 +117,10 @@ electron.contextBridge.exposeInMainWorld("electron", {
 
 	// Methods for the gem SETTINGS
 	getGemSettingsState: async () => ipcRendererInvokeGet("getGemSettingsState"),
-	postBuildSelected: async (buildName) => ipcRendererInvokePost("postBuildSelected", buildName),
-	postAddNewBuild: async (buildName) => ipcRendererInvokePost("postAddNewBuild", buildName),
-	postDeleteBuild: async (buildName) => ipcRendererInvokePost("postDeleteBuild", buildName),
 	saveGemSetupsForBuild: async (response) => ipcRendererInvokePost("saveGemSetupsForBuild", response),
+	selectBuild: async (buildName) => ipcRendererInvokePost("selectBuild", buildName),
+	addBuild: async (buildName) => ipcRendererInvokePost("addBuild", buildName),
+	deleteBuild: async (buildName) => ipcRendererInvokePost("deleteBuild", buildName),
 	postImportPob: async (input: string) => ipcRendererInvokePost("postImportPob", input),
 
 	// Methods for the act notes SETTINGS
@@ -150,18 +128,10 @@ electron.contextBridge.exposeInMainWorld("electron", {
 	saveActNotesForBuild: async (response) => ipcRendererInvokePost("saveActNotesForBuild", response),
 	postCopyActNotesFromBuild: async (response) => ipcRendererInvokePost("postCopyActNotesFromBuild", response),
 	postResetActNoteForAct: async (actName) => ipcRendererInvokePost("postResetActNoteForAct", actName),
-	postBuildSelectedFromActNotes: async (buildName) =>
-		ipcRendererInvokePost("postBuildSelectedFromActNotes", buildName),
-	postAddNewBuildFromActNotes: async (buildName) => ipcRendererInvokePost("postAddNewBuildFromActNotes", buildName),
-	postDeleteBuildFromActNotes: async (buildName) => ipcRendererInvokePost("postDeleteBuildFromActNotes", buildName),
 
 	// Methods for the zone notes SETTINGS
 	getZoneNotesSettingsState: async () => ipcRendererInvokeGet("getZoneNotesSettingsState"),
 	saveZoneNotesForBuild: async (response) => ipcRendererInvokePost("saveZoneNotesForBuild", response),
 	postCopyZoneNotesFromBuild: async (response) => ipcRendererInvokePost("postCopyZoneNotesFromBuild", response),
 	postResetZoneNoteForZone: async (zoneCode) => ipcRendererInvokePost("postResetZoneNoteForZone", zoneCode),
-	postBuildSelectedFromZoneNotes: async (buildName) =>
-		ipcRendererInvokePost("postBuildSelectedFromZoneNotes", buildName),
-	postAddNewBuildFromZoneNotes: async (buildName) => ipcRendererInvokePost("postAddNewBuildFromZoneNotes", buildName),
-	postDeleteBuildFromZoneNotes: async (buildName) => ipcRendererInvokePost("postDeleteBuildFromZoneNotes", buildName),
 } satisfies Window["electron"]);

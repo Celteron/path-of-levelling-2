@@ -15,7 +15,7 @@ import {
 	stepPage,
 } from "../levelingGuide.js";
 import { zoneRewards } from "../zoneRewards.js";
-import { LevelingGuide, OverlayPosition, RecommendedLevel } from "../zodSchemas/schemas.js";
+import { LevelingGuide, RecommendedLevel } from "../zodSchemas/schemas.js";
 
 /** The guide page plus the permanent rewards of the zone the player is in */
 export type GuideDto = GuideView & { zoneRewards: readonly string[] };
@@ -85,14 +85,6 @@ export class GuideTracker {
 	savePrefs(prefs: GuidePrefs) {
 		this.prefs = prefs;
 		this.save();
-	}
-
-	saveOverlayPosition(overlayPosition: OverlayPosition) {
-		this.storeService.setGameSetting("levelingGuide.overlayPosition", overlayPosition);
-	}
-
-	getOverlayPosition(): OverlayPosition {
-		return this.storeService.getGameSetting("levelingGuide.overlayPosition");
 	}
 
 	private setPage(pageIndex: number): boolean {
