@@ -1,8 +1,8 @@
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useConfirmDiscardUnsavedChanges, useUnsavedChanges } from "./unsavedChanges";
 import { useConfirm } from "../useConfirm";
 import { LockNoteOption } from "../../../main/zodSchemas/schemas";
-import { BUILD_NAME_MAX_LENGTH, parseBuildName } from "../../../main/buildName";
+import { BuildPicker } from "./BuildPicker";
 
 type EditableNote = { lockNoteOption: LockNoteOption; notes: string };
 
@@ -16,8 +16,6 @@ export type NotesSettingsApi<Note> = {
 	/** Returns the shipped default of one note */
 	resetNote: (noteId: string) => Promise<Note>;
 };
-
-const ADD_BUILD = "__add__";
 
 function getLockButtonProps(lockNoteOption: LockNoteOption, notesName: string) {
 	switch (lockNoteOption) {
@@ -63,8 +61,6 @@ export function NotesSettingsPage<Note extends EditableNote>({
 }) {
 	const [selectedBuild, setSelectedBuild] = useState("");
 	const [allBuildNames, setAllBuildNames] = useState<string[]>([]);
-	const [addingBuild, setAddingBuild] = useState(false);
-	const [newBuildName, setNewBuildName] = useState("");
 	const [buildToCopyName, setBuildToCopyName] = useState("");
 
 	const [editableNotes, setEditableNotes] = useState<Note[]>([]);
@@ -100,41 +96,8 @@ export function NotesSettingsPage<Note extends EditableNote>({
 		});
 	}, []);
 
-	const parsedNewBuildName = parseBuildName(newBuildName);
-	const canAddBuild = parsedNewBuildName !== undefined && !allBuildNames.includes(parsedNewBuildName);
 	const notesName = title.toLowerCase();
 	const canCopy = buildToCopyName !== selectedBuild && allBuildNames.includes(buildToCopyName);
-
-	const handleBuildDropdownSelection = async (event: ChangeEvent<HTMLSelectElement>) => {
-		// Read before awaiting: React resets the controlled select to the current build meanwhile
-		const value = event.target.value;
-		if (!(await confirmDiscard(hasUnsavedChanges))) return;
-		if (value === ADD_BUILD) {
-			setAddingBuild(true);
-			setNewBuildName("");
-		} else {
-			setAddingBuild(false);
-			window.electron.selectBuild(value).then(api.load).then(loadState);
-		}
-	};
-
-	const handleAddBuild = () => {
-		if (parsedNewBuildName === undefined || !canAddBuild) return;
-		window.electron
-			.addBuild(parsedNewBuildName)
-			.then(api.load)
-			.then((state) => {
-				loadState(state);
-				setAddingBuild(false);
-				setNewBuildName("");
-			});
-	};
-
-	const handleDeleteBuild = async () => {
-		if (selectedBuild && (await confirm(`Delete build "${selectedBuild}"? This cannot be undone.`, "Delete"))) {
-			window.electron.deleteBuild(selectedBuild).then(api.load).then(loadState);
-		}
-	};
 
 	const handleCopyFromBuild = async () => {
 		if (!canCopy) return;
@@ -242,35 +205,12 @@ export function NotesSettingsPage<Note extends EditableNote>({
 		<div className="NotesSettingsComponent" ref={containerRef}>
 			<h3>{title}</h3>
 
-			<div className="NotesSettingsBuildRow">
-				<label htmlFor="build-select">Select Build:</label>
-				<select
-					id="build-select"
-					value={addingBuild ? ADD_BUILD : selectedBuild}
-					onChange={handleBuildDropdownSelection}
-					className="NotesSettingsBuildSelect"
-				>
-					{allBuildNames.map((buildName) => (
-						<option key={buildName} value={buildName}>
-							{buildName}
-						</option>
-					))}
-					<option value={ADD_BUILD}>Add build...</option>
-				</select>
-				{/* Default is the fallback of every other build and cannot be deleted */}
-				{!addingBuild && selectedBuild !== "Default" && (
-					<button
-						type="button"
-						className="NotesSettingsDeleteBuildButton"
-						onClick={handleDeleteBuild}
-						title="Delete current build"
-					>
-						Delete Build
-					</button>
-				)}
-			</div>
-
-			{!addingBuild && (
+			<BuildPicker
+				selectedBuild={selectedBuild}
+				allBuildNames={allBuildNames}
+				confirmLeave={() => confirmDiscard(hasUnsavedChanges)}
+				reload={() => api.load().then(loadState)}
+			>
 				<div className="NotesSettingsCopyRow">
 					<button
 						type="button"
@@ -297,30 +237,7 @@ export function NotesSettingsPage<Note extends EditableNote>({
 							))}
 					</select>
 				</div>
-			)}
-
-			{addingBuild && (
-				<form
-					className="NotesSettingsAddBuildContainer"
-					onSubmit={(event) => {
-						event.preventDefault();
-						handleAddBuild();
-					}}
-				>
-					<input
-						type="text"
-						aria-label="New build name"
-						value={newBuildName}
-						onChange={(event) => setNewBuildName(event.target.value)}
-						placeholder="Enter new build name"
-						maxLength={BUILD_NAME_MAX_LENGTH}
-						className="NotesSettingsAddBuildInput"
-					/>
-					<button className="NotesSettingsAddBuildButton" disabled={!canAddBuild}>
-						Create
-					</button>
-				</form>
-			)}
+			</BuildPicker>
 
 			<div className="NotesSettingsBlocksContainer">{editableNotes.map(renderNoteBlock)}</div>
 
