@@ -115,13 +115,15 @@ export class LogWatcherService {
 			);
 		}
 
-		// We always update the zone layout images, even if the zone wasn't found, the images
-		// should still be cleared in saveZoneFromCode, so here we're just updating the UI
-		ipcWebContentsSend(
-			"zoneLayoutImageUpdates",
-			mainWindow.webContents,
-			objectFactory.getZoneTracker().zoneImageFilePaths,
-		);
+		// We update the zone layout images on every zone change, even if the zone wasn't found, the
+		// images should still be cleared in saveZoneFromCode, so here we're just updating the UI
+		if (data.zoneCode !== "") {
+			ipcWebContentsSend(
+				"zoneLayoutImageUpdates",
+				mainWindow.webContents,
+				objectFactory.getZoneTracker().zoneImageFilePaths,
+			);
+		}
 
 		if (shouldUpdateLevelTracker) {
 			ipcWebContentsSend(
@@ -153,7 +155,7 @@ export class LogWatcherService {
 			return;
 		}
 
-		const newFileSize = fs.statSync(objectFactory.getSettingsService().getClientTxtPath()).size;
+		const newFileSize = current.size;
 		let sizeDiff = newFileSize - this.previousFileSize;
 
 		// A negative difference means the file was truncated (the game recreated it), so read all of it
@@ -163,7 +165,7 @@ export class LogWatcherService {
 		}
 
 		const buffer = Buffer.alloc(sizeDiff);
-		const fileDescriptor = fs.openSync(objectFactory.getSettingsService().getClientTxtPath(), "r");
+		const fileDescriptor = fs.openSync(this.watchedFilePath, "r");
 		fs.readSync(fileDescriptor, buffer, 0, sizeDiff, this.previousFileSize);
 		fs.closeSync(fileDescriptor);
 		this.previousFileSize = newFileSize;
