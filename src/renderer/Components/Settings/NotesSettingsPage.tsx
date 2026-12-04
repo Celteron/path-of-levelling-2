@@ -72,6 +72,7 @@ export function NotesSettingsPage<Note extends EditableNote>({
 
 	const textareaRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
 	const containerRef = useRef<HTMLDivElement | null>(null);
+	const typedNoteId = useRef<string | null>(null);
 	// Loaded once per mount, independent of the identity of the api passed in
 	const loadOnMount = useRef(api.load);
 
@@ -159,7 +160,9 @@ export function NotesSettingsPage<Note extends EditableNote>({
 	};
 
 	useEffect(() => {
-		editableNotes.forEach((note) => autoResize(noteId(note)));
+		const ids = typedNoteId.current ? [typedNoteId.current] : editableNotes.map(noteId);
+		typedNoteId.current = null;
+		ids.forEach(autoResize);
 	}, [editableNotes, noteId]);
 
 	const renderNoteBlock = (note: Note) => {
@@ -175,7 +178,10 @@ export function NotesSettingsPage<Note extends EditableNote>({
 							textareaRefs.current[id] = element;
 						}}
 						value={note.notes ?? ""}
-						onChange={(event) => updateNote(id, (current) => ({ ...current, notes: event.target.value }))}
+						onChange={(event) => {
+							typedNoteId.current = id;
+							updateNote(id, (current) => ({ ...current, notes: event.target.value }));
+						}}
 						className="NotesSettingsTextarea"
 						style={{ overflow: "hidden", resize: "vertical" }}
 					/>
