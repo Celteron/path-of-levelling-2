@@ -14,11 +14,9 @@ import {
 	restorePageIndex,
 	stepPage,
 } from "../levelingGuide.js";
-import { zoneRewards } from "../zoneRewards.js";
 import { LevelingGuide, RecommendedLevel } from "../zodSchemas/schemas.js";
 
-/** The guide page plus the permanent rewards of the zone the player is in */
-export type GuideDto = GuideView & { zoneRewards: readonly string[] };
+export type GuideDto = GuideView;
 
 /** Holds the guide progress and persists it; the guide logic lives in levelingGuide.ts */
 export class GuideTracker {
@@ -56,22 +54,18 @@ export class GuideTracker {
 	}
 
 	getGuideView(): GuideDto {
-		return { ...guideView(this.guide, this.pageIndex, this.prefs), zoneRewards: zoneRewards(this.currentZoneCode) };
+		return guideView(this.guide, this.pageIndex, this.prefs);
 	}
 
 	getRecommendedLevel(): RecommendedLevel | undefined {
 		return this.guide ? recommendationFor(this.guide, this.currentZoneCode) : undefined;
 	}
 
-	/** Returns true if the guide page or the zone rewards changed */
+	/** Returns true if the guide page changed */
 	onZoneEntered(zoneCode: string): boolean {
-		const rewardsChanged = zoneRewards(zoneCode) !== zoneRewards(this.currentZoneCode);
 		this.currentZoneCode = zoneCode;
 		if (!this.guide) return false;
-		const pageChanged = this.setPage(
-			advanceOnZoneEntered(this.guide, this.pageIndex, zoneCode, this.prefs.leagueStart),
-		);
-		return pageChanged || rewardsChanged;
+		return this.setPage(advanceOnZoneEntered(this.guide, this.pageIndex, zoneCode, this.prefs.leagueStart));
 	}
 
 	step(delta: 1 | -1) {
