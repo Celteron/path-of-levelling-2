@@ -58,7 +58,7 @@ export function SettingsComponent({
 			onDragStop={onDragStop}
 			onResizeStop={onResizeStop}
 			style={{ backgroundColor: "rgba(50, 50, 50, 0.7)" }}
-			className={shown ? undefined : "SettingsClosed"}
+			className={shown ? "SettingsWindow" : "SettingsWindow SettingsClosed"}
 			bounds="parent"
 			disableDragging={!moveMode}
 			enableResizing={moveMode}
