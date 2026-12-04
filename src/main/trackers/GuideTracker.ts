@@ -18,7 +18,6 @@ import { LevelingGuide, RecommendedLevel } from "../zodSchemas/schemas.js";
 
 export type GuideDto = GuideView;
 
-/** Holds the guide progress and persists it; the guide logic lives in levelingGuide.ts */
 export class GuideTracker {
 	private guide: LevelingGuide | null;
 	private pageIndex = 0;
@@ -61,7 +60,6 @@ export class GuideTracker {
 		return this.guide ? recommendationFor(this.guide, this.currentZoneCode) : undefined;
 	}
 
-	/** Returns true if the guide page changed */
 	onZoneEntered(zoneCode: string): boolean {
 		this.currentZoneCode = zoneCode;
 		if (!this.guide) return false;

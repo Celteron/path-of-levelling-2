@@ -115,7 +115,6 @@ export const LevelingGuideSettingsZodSchema = z.object({
 	overlayPosition: OverlayPositionZodSchema,
 });
 
-/** Validates guide preferences coming from the renderer */
 /** A note edited in the overlay, for the act or zone it was written for */
 export const SaveNoteZodSchema = z.discriminatedUnion("kind", [
 	z.object({ kind: z.literal("act"), actName: z.string(), notes: z.string() }),
@@ -323,14 +322,12 @@ export const GuideVariantZodSchema = z.enum(["all", "leaguestart", "twinkrun"]);
 
 export const GuideStepZodSchema = z.object({
 	segments: z.array(GuideSegmentZodSchema),
-	/** Sub-lines shown below the step, filtered together with it */
 	hints: z.array(z.array(GuideSegmentZodSchema)),
 	optional: z.boolean(),
 	variant: GuideVariantZodSchema,
 });
 
 export const GuidePageZodSchema = z.object({
-	/** Index into LevelingGuide.acts */
 	act: z.number().int().nonnegative(),
 	variant: GuideVariantZodSchema,
 	steps: z.array(GuideStepZodSchema),
