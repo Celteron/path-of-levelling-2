@@ -81,8 +81,7 @@ export function LevelTrackerComponent() {
 							data-status={level.levelStatus}
 							title="Recommended character level for this zone"
 						>
-							Recommended {level.recommendedLevel.label} ·{" "}
-							{STATUS_TEXT[level.levelStatus]}
+							Recommended {level.recommendedLevel.label} · {STATUS_TEXT[level.levelStatus]}
 						</p>
 					)}
 				</>
