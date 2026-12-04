@@ -84,13 +84,13 @@ export function restorePageIndex(guide: LevelingGuide, saved: unknown, leagueSta
 export type LevelStatus = "below" | "within" | "above";
 
 /**
- * Where the character level stands against a zone recommendation; "13+" has no upper bound.
+ * Where the character level stands against a zone recommendation.
  * Undefined while the level is unknown (0 until the log reports a level up).
  */
 export function levelStatus(playerLevel: number, recommended: RecommendedLevel): LevelStatus | undefined {
 	if (playerLevel <= 0) return undefined;
 	if (playerLevel < recommended.min) return "below";
-	if (playerLevel > recommended.max && !recommended.label.trim().endsWith("+")) return "above";
+	if (playerLevel > recommended.max) return "above";
 	return "within";
 }
 

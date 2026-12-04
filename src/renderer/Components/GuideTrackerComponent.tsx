@@ -7,41 +7,38 @@ type GuideSegment = GuideStep["segments"][number];
 
 // The guide marks steps with icon names; PoL2 shows short text badges instead (no GGG assets).
 const ICON_BADGES: Record<string, { label: string; title: string }> = {
-	checkpoint: { label: "CP", title: "Checkpoint" },
 	waypoint: { label: "WP", title: "Waypoint" },
+	checkpoint: { label: "CP", title: "Checkpoint" },
 	portal: { label: "TP", title: "Portal" },
-	quest_2: { label: "!", title: "Quest" },
-	"in-out2": { label: "⇄", title: "Entrance" },
-	town2: { label: "Town", title: "Town" },
-	arena: { label: "Arena", title: "Boss arena" },
+	town: { label: "Town", title: "Town" },
+	reward: { label: "★", title: "Permanent reward" },
 	skill: { label: "Skill", title: "Skill gem" },
-	skill2: { label: "Skill", title: "Skill gem" },
 	support: { label: "Sup", title: "Support gem" },
-	support2: { label: "Sup", title: "Support gem" },
-	spirit2: { label: "Spirit", title: "Spirit gem" },
+	spirit: { label: "Spirit", title: "Spirit gem" },
 	rune: { label: "Rune", title: "Rune" },
-	"b-rune": { label: "Rune", title: "Rune" },
 	ring: { label: "Ring", title: "Ring" },
-	flasks: { label: "Flask", title: "Flasks" },
-	exa: { label: "Exa", title: "Exalted Orb" },
+	amulet: { label: "Amu", title: "Amulet" },
+	flask: { label: "Flask", title: "Flask" },
+	charm: { label: "Charm", title: "Charm" },
+	jewel: { label: "Jewel", title: "Jewel" },
+	exalted: { label: "Exa", title: "Exalted Orb" },
 	regal: { label: "Regal", title: "Regal Orb" },
-	gcp: { label: "GCP", title: "Gemcutter's Prism" },
+	alchemy: { label: "Alch", title: "Orb of Alchemy" },
 	artificer: { label: "Art", title: "Artificer's Orb" },
 	jeweller: { label: "Jwl", title: "Jeweller's Orb" },
+	gemcutter: { label: "GCP", title: "Gemcutter's Prism" },
 };
 
-/** Guide colours are hex without "#" or CSS colour names; anything else is ignored */
-function cssColor(color: string | undefined): string | undefined {
-	if (!color) return undefined;
-	if (/^[0-9a-f]{6}$/i.test(color)) return `#${color}`;
-	return /^[a-z]+$/i.test(color) ? color : undefined;
-}
+const MARKED_TEXT: Record<string, string> = { npc: "GuideNpc", reward: "GuideReward" };
 
-function Segment({ segment }: { segment: GuideSegment }) {
+function Segment({ segment, after }: { segment: GuideSegment; after?: GuideSegment }) {
 	switch (segment.kind) {
-		case "text":
-			return <span style={{ color: cssColor(segment.color) }}>{segment.text}</span>;
+		case "text": {
+			const marked = after?.kind === "icon" ? MARKED_TEXT[after.icon] : undefined;
+			return marked ? <span className={marked}>{segment.text}</span> : segment.text;
+		}
 		case "icon": {
+			if (segment.icon === "npc") return null;
 			const badge = ICON_BADGES[segment.icon] ?? { label: segment.icon, title: `Marker ${segment.icon}` };
 			return (
 				<span className="GuideBadge" title={badge.title} aria-label={badge.title} role="img">
@@ -55,16 +52,6 @@ function Segment({ segment }: { segment: GuideSegment }) {
 			return <span className="GuideQuest">{segment.item}</span>;
 		case "boss":
 			return <span className="GuideBoss">{segment.name}</span>;
-		case "arena":
-			return <span className="GuideArena">{segment.name}</span>;
-		case "tag":
-			return <span className="GuideTag">{segment.value}</span>;
-		case "separator":
-			return (
-				<span className="GuideSeparator" aria-hidden="true">
-					·
-				</span>
-			);
 		default: {
 			const unhandled: never = segment;
 			return unhandled;
@@ -73,7 +60,7 @@ function Segment({ segment }: { segment: GuideSegment }) {
 }
 
 function Segments({ segments }: { segments: GuideSegment[] }) {
-	return segments.map((segment, index) => <Segment key={index} segment={segment} />);
+	return segments.map((segment, index) => <Segment key={index} segment={segment} after={segments[index - 1]} />);
 }
 
 /** renderNotes(true) gives the notes shown below the steps; without a guide they stand alone */
@@ -147,14 +134,6 @@ export function GuideTrackerComponent({ renderNotes }: { renderNotes?: (inGuide:
 					›
 				</button>
 			</header>
-
-			{guide.zoneRewards.length > 0 && (
-				<ul className="GuideRewards" aria-label="Rewards in this zone">
-					{guide.zoneRewards.map((reward) => (
-						<li key={reward}>{reward}</li>
-					))}
-				</ul>
-			)}
 
 			<ol className="GuideSteps">
 				{guide.steps.map((guideStep, index) => (

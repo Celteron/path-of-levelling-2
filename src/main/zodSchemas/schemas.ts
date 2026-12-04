@@ -308,17 +308,14 @@ export const DefaultZoneNotesZodSchema = z.object({
 
 export type DefaultActAndZoneNotes = z.infer<typeof DefaultZoneNotesZodSchema>;
 
-// --- Leveling Guide (optional local data file, see getLevelingGuidePath) --- //
+// --- Leveling Guide (route.json of poe2-campaign-route, see getLevelingGuidePath) --- //
 
 export const GuideSegmentZodSchema = z.discriminatedUnion("kind", [
-	z.object({ kind: z.literal("text"), text: z.string(), color: z.string().optional() }),
+	z.object({ kind: z.literal("text"), text: z.string() }),
 	z.object({ kind: z.literal("icon"), icon: z.string() }),
 	z.object({ kind: z.literal("zone"), code: z.string(), name: z.string() }),
 	z.object({ kind: z.literal("quest"), item: z.string() }),
 	z.object({ kind: z.literal("boss"), name: z.string() }),
-	z.object({ kind: z.literal("arena"), name: z.string() }),
-	z.object({ kind: z.literal("tag"), value: z.string() }),
-	z.object({ kind: z.literal("separator") }),
 ]);
 
 /** "leaguestart" steps/pages only show on league start, "twinkrun" ones only on later runs */
@@ -342,7 +339,7 @@ export const GuidePageZodSchema = z.object({
 export const RecommendedLevelZodSchema = z.object({
 	min: z.number(),
 	max: z.number(),
-	/** Original text, e.g. "12 | 13+" */
+	/** e.g. "9–12" */
 	label: z.string(),
 });
 

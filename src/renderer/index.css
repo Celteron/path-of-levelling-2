@@ -1063,15 +1063,6 @@ react-draggable {
 	color: var(--panel-accent);
 }
 
-/* Permanent rewards of the current zone: worth a detour for every build */
-.GuideRewards {
-	margin: 0;
-	padding: 4px 10px;
-	list-style: none;
-	color: var(--panel-success);
-	border-bottom: 1px solid var(--panel-border);
-}
-
 /* Gives way first when the panel is too small, so the player's own notes stay readable */
 .GuideSteps {
 	flex: 1 3 auto;
@@ -1108,9 +1099,13 @@ react-draggable {
 	color: var(--panel-warning);
 }
 
-.GuideArena,
-.GuideTag {
-	font-style: italic;
+.GuideNpc {
+	font-weight: 600;
+}
+
+.GuideReward {
+	color: var(--panel-success);
+	font-weight: 600;
 }
 
 .GuideBadge {
@@ -1120,10 +1115,6 @@ react-draggable {
 	background: var(--panel-control-bg);
 	font-size: 0.85em;
 	line-height: 1.4;
-}
-
-.GuideSeparator {
-	color: var(--panel-muted);
 }
 
 /* In-overlay confirmation dialog (replaces window.confirm, which opens a separate OS window) */
