@@ -52,7 +52,14 @@
 							"text": ": a second weapon"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "casters can skip him, the starter gems work without a weapon"
+							}
+						]
+					],
 					"optional": true,
 					"variant": "all"
 				},
@@ -72,6 +79,12 @@
 							{
 								"kind": "text",
 								"text": "fight from a corner, drink a flask for his big slam"
+							}
+						],
+						[
+							{
+								"kind": "text",
+								"text": "kill him far from the town gate: you slip through before the barrier lifts"
 							}
 						]
 					],
@@ -118,6 +131,10 @@
 						{
 							"kind": "icon",
 							"icon": "skill"
+						},
+						{
+							"kind": "text",
+							"text": " level 1"
 						}
 					],
 					"hints": [],
@@ -156,6 +173,10 @@
 						{
 							"kind": "icon",
 							"icon": "skill"
+						},
+						{
+							"kind": "text",
+							"text": " level 1"
 						}
 					],
 					"hints": [],
@@ -192,6 +213,10 @@
 						{
 							"kind": "icon",
 							"icon": "support"
+						},
+						{
+							"kind": "text",
+							"text": " level 1"
 						},
 						{
 							"kind": "text",
@@ -266,6 +291,7 @@
 			"act": 0,
 			"zone": "G1_4",
 			"variant": "all",
+			"newGemLevel": 2,
 			"steps": [
 				{
 					"segments": [
@@ -292,6 +318,10 @@
 						{
 							"kind": "icon",
 							"icon": "support"
+						},
+						{
+							"kind": "text",
+							"text": " level 1"
 						}
 					],
 					"hints": [],
@@ -583,6 +613,33 @@
 				{
 					"segments": [
 						{
+							"kind": "icon",
+							"icon": "npc"
+						},
+						{
+							"kind": "text",
+							"text": "Una"
+						},
+						{
+							"kind": "text",
+							"text": " sings the roots away: walk to the "
+						},
+						{
+							"kind": "icon",
+							"icon": "checkpoint"
+						},
+						{
+							"kind": "text",
+							"text": " close by, then go through"
+						}
+					],
+					"hints": [],
+					"optional": false,
+					"variant": "all"
+				},
+				{
+					"segments": [
+						{
 							"kind": "text",
 							"text": "kill "
 						},
@@ -621,33 +678,6 @@
 				{
 					"segments": [
 						{
-							"kind": "icon",
-							"icon": "npc"
-						},
-						{
-							"kind": "text",
-							"text": "Una"
-						},
-						{
-							"kind": "text",
-							"text": " sings the roots away: "
-						},
-						{
-							"kind": "icon",
-							"icon": "checkpoint"
-						},
-						{
-							"kind": "text",
-							"text": " respawn to skip the wait"
-						}
-					],
-					"hints": [],
-					"optional": false,
-					"variant": "all"
-				},
-				{
-					"segments": [
-						{
 							"kind": "text",
 							"text": "enter "
 						},
@@ -667,6 +697,7 @@
 			"act": 0,
 			"zone": "G1_7",
 			"variant": "all",
+			"newGemLevel": 3,
 			"steps": [
 				{
 					"segments": [
@@ -685,6 +716,25 @@
 					],
 					"hints": [],
 					"optional": false,
+					"variant": "all"
+				},
+				{
+					"segments": [
+						{
+							"kind": "text",
+							"text": "sarcophagus "
+						},
+						{
+							"kind": "icon",
+							"icon": "ring"
+						},
+						{
+							"kind": "text",
+							"text": ": transmute it right away"
+						}
+					],
+					"hints": [],
+					"optional": true,
 					"variant": "all"
 				},
 				{
@@ -715,25 +765,6 @@
 						{
 							"kind": "text",
 							"text": "haunted treasure: kill the ghost before you open it"
-						}
-					],
-					"hints": [],
-					"optional": true,
-					"variant": "all"
-				},
-				{
-					"segments": [
-						{
-							"kind": "text",
-							"text": "sarcophagus "
-						},
-						{
-							"kind": "icon",
-							"icon": "ring"
-						},
-						{
-							"kind": "text",
-							"text": ": transmute it right away"
 						}
 					],
 					"hints": [],
@@ -1075,6 +1106,7 @@
 			"act": 0,
 			"zone": "G1_12",
 			"variant": "all",
+			"newGemLevel": 4,
 			"steps": [
 				{
 					"segments": [
@@ -1092,6 +1124,16 @@
 							{
 								"kind": "text",
 								"text": "finished rituals send trails to the next; keep moving, standing still roots you"
+							}
+						],
+						[
+							{
+								"kind": "icon",
+								"icon": "checkpoint"
+							},
+							{
+								"kind": "text",
+								"text": " respawn before the big ritual: it starts with only a handful of monsters"
 							}
 						]
 					],
@@ -1115,6 +1157,10 @@
 						{
 							"kind": "icon",
 							"icon": "spirit"
+						},
+						{
+							"kind": "text",
+							"text": " level 4"
 						},
 						{
 							"kind": "text",
@@ -1398,6 +1444,14 @@
 						{
 							"kind": "icon",
 							"icon": "skill"
+						},
+						{
+							"kind": "text",
+							"text": " level 5"
+						},
+						{
+							"kind": "text",
+							"text": " (usable at 14)"
 						}
 					],
 					"hints": [],
@@ -1490,6 +1544,7 @@
 			"act": 0,
 			"zone": "G1_15",
 			"variant": "all",
+			"newGemLevel": 5,
 			"steps": [
 				{
 					"segments": [
@@ -1542,6 +1597,12 @@
 							{
 								"kind": "text",
 								"text": "roll behind his sword swings, keep him mid-arena; bring cold res"
+							}
+						],
+						[
+							{
+								"kind": "text",
+								"text": "a shield blocks his freezing beams, also one in weapon set 2"
 							}
 						]
 					],
@@ -1631,6 +1692,10 @@
 						{
 							"kind": "icon",
 							"icon": "skill"
+						},
+						{
+							"kind": "text",
+							"text": " level 5"
 						}
 					],
 					"hints": [],
@@ -1683,11 +1748,15 @@
 					"segments": [
 						{
 							"kind": "text",
-							"text": "raider camp chest: first tier 2 "
+							"text": "raider camp chest: first "
 						},
 						{
 							"kind": "icon",
 							"icon": "support"
+						},
+						{
+							"kind": "text",
+							"text": " level 2"
 						}
 					],
 					"hints": [],
@@ -1771,6 +1840,10 @@
 						},
 						{
 							"kind": "text",
+							"text": " level 5"
+						},
+						{
+							"kind": "text",
 							"text": ", talk to "
 						},
 						{
@@ -1838,7 +1911,22 @@
 							"text": "after each bridge, cross the open area diagonally"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "decoy bridges end in dead ends, the right one has a "
+							},
+							{
+								"kind": "icon",
+								"icon": "checkpoint"
+							},
+							{
+								"kind": "text",
+								"text": " just before it"
+							}
+						]
+					],
 					"optional": false,
 					"variant": "all"
 				},
@@ -1865,6 +1953,17 @@
 			"zone": "G2_10_2",
 			"variant": "all",
 			"steps": [
+				{
+					"segments": [
+						{
+							"kind": "text",
+							"text": "essence of insulation: easy fire res for Rudja"
+						}
+					],
+					"hints": [],
+					"optional": true,
+					"variant": "all"
+				},
 				{
 					"segments": [
 						{
@@ -1990,6 +2089,7 @@
 			"act": 1,
 			"zone": "G2_2",
 			"variant": "all",
+			"newGemLevel": 6,
 			"steps": [
 				{
 					"segments": [
@@ -2010,17 +2110,36 @@
 					"segments": [
 						{
 							"kind": "text",
-							"text": "always take the stairs up, the blank-wall branch is the exit"
+							"text": "follow the parchment to "
+						},
+						{
+							"kind": "boss",
+							"name": "Balbala"
+						},
+						{
+							"kind": "text",
+							"text": ": her Barya opens the first ascendancy early"
 						}
 					],
 					"hints": [
 						[
 							{
 								"kind": "text",
-								"text": "parchment leads to Balbala: skip her, ascend at 28 with the Deshar Barya"
+								"text": "most builds skip her and ascend at 28 with the Deshar Barya"
 							}
 						]
 					],
+					"optional": true,
+					"variant": "all"
+				},
+				{
+					"segments": [
+						{
+							"kind": "text",
+							"text": "always take the stairs up, the blank-wall branch is the exit"
+						}
+					],
+					"hints": [],
 					"optional": false,
 					"variant": "all"
 				},
@@ -2147,6 +2266,14 @@
 						{
 							"kind": "icon",
 							"icon": "skill"
+						},
+						{
+							"kind": "text",
+							"text": " level 7"
+						},
+						{
+							"kind": "text",
+							"text": " (usable at 22)"
 						}
 					],
 					"hints": [],
@@ -2210,6 +2337,101 @@
 					"segments": [
 						{
 							"kind": "text",
+							"text": "enter "
+						},
+						{
+							"kind": "zone",
+							"code": "ABYSS_INTRO",
+							"name": "Lightless Passage"
+						}
+					],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "speedruns skip it, but otherwise you come back for the waypoint later"
+							}
+						]
+					],
+					"optional": false,
+					"variant": "all"
+				}
+			]
+		},
+		{
+			"act": 1,
+			"zone": "ABYSS_INTRO",
+			"variant": "all",
+			"steps": [
+				{
+					"segments": [
+						{
+							"kind": "text",
+							"text": "walk through to "
+						},
+						{
+							"kind": "zone",
+							"code": "ABYSS_HUB",
+							"name": "The Well of Souls"
+						}
+					],
+					"hints": [],
+					"optional": false,
+					"variant": "all"
+				}
+			]
+		},
+		{
+			"act": 1,
+			"zone": "ABYSS_HUB",
+			"variant": "all",
+			"steps": [
+				{
+					"segments": [
+						{
+							"kind": "text",
+							"text": "take the "
+						},
+						{
+							"kind": "icon",
+							"icon": "waypoint"
+						},
+						{
+							"kind": "text",
+							"text": ", the Abyss crafting can wait"
+						}
+					],
+					"hints": [],
+					"optional": false,
+					"variant": "all"
+				},
+				{
+					"segments": [
+						{
+							"kind": "text",
+							"text": "back to "
+						},
+						{
+							"kind": "zone",
+							"code": "G2_5_1",
+							"name": "Mastodon Badlands"
+						}
+					],
+					"hints": [],
+					"optional": false,
+					"variant": "all"
+				}
+			]
+		},
+		{
+			"act": 1,
+			"zone": "G2_5_1",
+			"variant": "all",
+			"steps": [
+				{
+					"segments": [
+						{
+							"kind": "text",
 							"text": "hug the outer wall to "
 						},
 						{
@@ -2218,7 +2440,30 @@
 							"name": "The Bone Pits"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "start on the wall by the first "
+							},
+							{
+								"kind": "icon",
+								"icon": "checkpoint"
+							},
+							{
+								"kind": "text",
+								"text": "; at the next "
+							},
+							{
+								"kind": "icon",
+								"icon": "checkpoint"
+							},
+							{
+								"kind": "text",
+								"text": " cross to the side opposite the one you came in on"
+							}
+						]
+					],
 					"optional": false,
 					"variant": "all"
 				}
@@ -2325,6 +2570,10 @@
 						{
 							"kind": "icon",
 							"icon": "support"
+						},
+						{
+							"kind": "text",
+							"text": " level 1"
 						}
 					],
 					"hints": [],
@@ -2360,6 +2609,7 @@
 			"act": 1,
 			"zone": "G2_4_1",
 			"variant": "all",
+			"newGemLevel": 7,
 			"steps": [
 				{
 					"segments": [
@@ -2576,6 +2826,12 @@
 								"kind": "text",
 								"text": "walk to the far edge of her bed, Esc twice, then talk"
 							}
+						],
+						[
+							{
+								"kind": "text",
+								"text": "the two bridges with magic packs run parallel: find one and you know where the other is"
+							}
 						]
 					],
 					"optional": false,
@@ -2625,6 +2881,10 @@
 						{
 							"kind": "icon",
 							"icon": "support"
+						},
+						{
+							"kind": "text",
+							"text": " level 1"
 						}
 					],
 					"hints": [],
@@ -2799,6 +3059,10 @@
 						},
 						{
 							"kind": "text",
+							"text": " level 1"
+						},
+						{
+							"kind": "text",
 							"text": " and the "
 						},
 						{
@@ -2826,7 +3090,14 @@
 							"text": ", sound the horn there"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "the horn is at the front of the caravan"
+							}
+						]
+					],
 					"optional": false,
 					"variant": "all"
 				},
@@ -2864,6 +3135,7 @@
 			"act": 1,
 			"zone": "G2_8",
 			"variant": "all",
+			"newGemLevel": 8,
 			"steps": [
 				{
 					"segments": [
@@ -3243,15 +3515,15 @@
 						[
 							{
 								"kind": "text",
-								"text": "two magic packs at one "
+								"text": "under 28: Ctrl+click the "
 							},
 							{
 								"kind": "icon",
-								"icon": "checkpoint"
+								"icon": "waypoint"
 							},
 							{
 								"kind": "text",
-								"text": ": respawn there if you are under 28"
+								"text": " for a new instance and clear it again, respawns keep packs dead"
 							}
 						]
 					],
@@ -3350,6 +3622,7 @@
 			"act": 2,
 			"zone": "G3_1",
 			"variant": "all",
+			"newGemLevel": 9,
 			"steps": [
 				{
 					"segments": [
@@ -3368,6 +3641,10 @@
 						{
 							"kind": "icon",
 							"icon": "skill"
+						},
+						{
+							"kind": "text",
+							"text": " level 9"
 						}
 					],
 					"hints": [],
@@ -3516,6 +3793,12 @@
 							{
 								"kind": "text",
 								"text": " respawn resets him"
+							}
+						],
+						[
+							{
+								"kind": "text",
+								"text": "he is mostly near the middle of the zone"
 							}
 						]
 					],
@@ -3868,6 +4151,7 @@
 			"act": 2,
 			"zone": "G3_6_1",
 			"variant": "all",
+			"newGemLevel": 10,
 			"steps": [
 				{
 					"segments": [
@@ -4172,6 +4456,10 @@
 						{
 							"kind": "icon",
 							"icon": "spirit"
+						},
+						{
+							"kind": "text",
+							"text": " level 10"
 						},
 						{
 							"kind": "text",
@@ -4664,6 +4952,7 @@
 			"act": 2,
 			"zone": "G3_12",
 			"variant": "all",
+			"newGemLevel": 11,
 			"steps": [
 				{
 					"segments": [
@@ -4672,7 +4961,14 @@
 							"text": "floor 1: stairs mostly in the far corner past the sun; floor 2: Pounce over the crack"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "floor 1: at the sun circle in the middle, cracks in the floor point to the exit"
+							}
+						]
+					],
 					"optional": false,
 					"variant": "all"
 				},
@@ -4707,7 +5003,7 @@
 						},
 						{
 							"kind": "text",
-							"text": " on Alva's first line to "
+							"text": " once Alva says \"offering\", to "
 						},
 						{
 							"kind": "zone",
@@ -4839,7 +5135,18 @@
 							"text": "+2 weapon set points"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "icon",
+								"icon": "checkpoint"
+							},
+							{
+								"kind": "text",
+								"text": " respawn right after the stab to skip the animation"
+							}
+						]
+					],
 					"optional": false,
 					"variant": "all"
 				},
@@ -4886,6 +5193,12 @@
 							{
 								"kind": "text",
 								"text": "three mazes joined by bridges, he is across from the entrance"
+							}
+						],
+						[
+							{
+								"kind": "text",
+								"text": "freeze him before he loses 10% life, then burst him to half: skips the laser phase"
 							}
 						]
 					],
@@ -5117,6 +5430,7 @@
 			"act": 3,
 			"zone": "G4_2_2",
 			"variant": "all",
+			"newGemLevel": 12,
 			"steps": [
 				{
 					"segments": [
@@ -5245,7 +5559,7 @@
 						[
 							{
 								"kind": "text",
-								"text": "the loot boat blows up when your character says so"
+								"text": "your character warns you just before the loot boat blows up"
 							}
 						]
 					],
@@ -5609,11 +5923,15 @@
 						},
 						{
 							"kind": "text",
-							"text": "; beast pen lieutenant: tier 4 "
+							"text": "; beast pen lieutenant: "
 						},
 						{
 							"kind": "icon",
 							"icon": "support"
+						},
+						{
+							"kind": "text",
+							"text": " level 4"
 						}
 					],
 					"hints": [],
@@ -5742,11 +6060,15 @@
 						[
 							{
 								"kind": "text",
-								"text": "rare crab: tier 4 "
+								"text": "rare crab: "
 							},
 							{
 								"kind": "icon",
 								"icon": "support"
+							},
+							{
+								"kind": "text",
+								"text": " level 4"
 							},
 							{
 								"kind": "text",
@@ -6320,6 +6642,7 @@
 			"act": 3,
 			"zone": "G4_11_1B",
 			"variant": "all",
+			"newGemLevel": 13,
 			"steps": [
 				{
 					"segments": [
@@ -6389,7 +6712,14 @@
 							"text": ": stand on him, hug the edge for the sun blast"
 						}
 					],
-					"hints": [],
+					"hints": [
+						[
+							{
+								"kind": "text",
+								"text": "his later phases have no spawn damage reduction: hit him right away"
+							}
+						]
+					],
 					"optional": false,
 					"variant": "all"
 				},
@@ -6655,6 +6985,24 @@
 				"min": 17,
 				"max": 21,
 				"label": "17–21"
+			}
+		},
+		"ABYSS_INTRO": {
+			"name": "Lightless Passage",
+			"areaLevel": 22,
+			"recommendedLevel": {
+				"min": 18,
+				"max": 22,
+				"label": "18–22"
+			}
+		},
+		"ABYSS_HUB": {
+			"name": "The Well of Souls",
+			"areaLevel": 22,
+			"recommendedLevel": {
+				"min": 18,
+				"max": 22,
+				"label": "18–22"
 			}
 		},
 		"G2_5_2": {
